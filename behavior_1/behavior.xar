@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?><ChoregrapheProject xmlns="http://www.aldebaran-robotics.com/schema/choregraphe/project.xsd" xar_version="3"><Box name="root" id="-1" localization="8" tooltip="Root box of Choregraphe&apos;s behavior. Highest level possible." x="0" y="0"><bitmap>media/images/box/root.png</bitmap><script language="4"><content><![CDATA[]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="onStopped" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /><Timeline enable="0"><BehaviorLayer name="behavior_layer1"><BehaviorKeyframe name="keyframe1" index="1"><Diagram scale="168.179"><Box name="PepperLogik" id="1" localization="8" tooltip="This box contains a basic python script and can be used to create any python script box you would like.&#x0A;&#x0A;To edit its script, double-click on it." x="604" y="123"><bitmap>media/images/box/box-python-script.png</bitmap><script language="4"><content><![CDATA[
+<?xml version="1.0" encoding="UTF-8" ?><ChoregrapheProject xmlns="http://www.aldebaran-robotics.com/schema/choregraphe/project.xsd" xar_version="3"><Box name="root" id="-1" localization="8" tooltip="Root box of Choregraphe&apos;s behavior. Highest level possible." x="0" y="0"><bitmap>media/images/box/root.png</bitmap><script language="4"><content><![CDATA[]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="onStopped" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /><Timeline enable="0"><BehaviorLayer name="behavior_layer1"><BehaviorKeyframe name="keyframe1" index="1"><Diagram scale="168.179"><Box name="PepperLogik" id="1" localization="8" tooltip="This box contains a basic python script and can be used to create any python script box you would like.&#x0A;&#x0A;To edit its script, double-click on it." x="1155" y="86"><bitmap>media/images/box/box-python-script.png</bitmap><script language="4"><content><![CDATA[
 from naoqi import ALProxy
 
 class MyClass(GeneratedClass):
@@ -160,7 +160,7 @@ class MyClass(GeneratedClass):
                 self.tabletService.executeJS(script)
                 self.logger.info("Tablet-Ansicht gewechselt: " + functionName)
         except Exception as e:
-            self.logger.error("Tablet-Steuerung fehlgeschlagen: " + str(e))]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Ablauf starten&#x0A;" id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Input name="crossing_yes" type="1" type_size="1" nature="1" inner="0" tooltip="Person moechte ueberqueren&#x0A;" id="4" /><Input name="crossing_no" type="1" type_size="1" nature="1" inner="0" tooltip="Person moechte nicht ueberqueren&#x0A;" id="5" /><Input name="crossing_cancelled" type="1" type_size="1" nature="1" inner="0" tooltip="Vorgang abbrechen" id="6" /><Input name="crossing_simulation_started" type="1" type_size="1" nature="1" inner="0" tooltip="Simulation fortsetzen" id="7" /><Input name="crossing_finished" type="1" type_size="1" nature="1" inner="0" tooltip="Vorgang abgeschlossen" id="8" /><Input name="onPersonDetected" type="1" type_size="1" nature="1" inner="0" tooltip="" id="9" /><Output name="onStopped" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="10" /></Box><Box name="WebView" id="2" localization="8" tooltip="Loads the application on the tablet, if it exists, and displays the webview.&#x0A;&#x0A;V1.0.0&#x0A;" x="189" y="120"><bitmap>media/images/box/root.png</bitmap><script language="4"><content><![CDATA[
+            self.logger.error("Tablet-Steuerung fehlgeschlagen: " + str(e))]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Ablauf starten&#x0A;" id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Input name="crossing_yes" type="1" type_size="1" nature="1" inner="0" tooltip="Person moechte ueberqueren&#x0A;" id="4" /><Input name="crossing_no" type="1" type_size="1" nature="1" inner="0" tooltip="Person moechte nicht ueberqueren&#x0A;" id="5" /><Input name="crossing_cancelled" type="1" type_size="1" nature="1" inner="0" tooltip="Vorgang abbrechen" id="6" /><Input name="crossing_simulation_started" type="1" type_size="1" nature="1" inner="0" tooltip="Simulation fortsetzen" id="7" /><Input name="crossing_finished" type="1" type_size="1" nature="1" inner="0" tooltip="Vorgang abgeschlossen" id="8" /><Input name="onPersonDetected" type="1" type_size="1" nature="1" inner="0" tooltip="" id="9" /><Output name="onStopped" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="10" /></Box><Box name="WebView" id="2" localization="8" tooltip="Loads the application on the tablet, if it exists, and displays the webview.&#x0A;&#x0A;V1.0.0&#x0A;" x="189" y="115"><bitmap>media/images/box/root.png</bitmap><script language="4"><content><![CDATA[
 
 class MyClass(GeneratedClass):
 
@@ -203,7 +203,7 @@ class MyClass(GeneratedClass):
         if state:
             self.onSuccess()
         else:
-            self.onFailure()]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Output name="onSuccess" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished successfully." id="3" /><Output name="onFailure" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished unsuccessfully." id="4" /></Box><Box name="PersonDeteection" id="3" localization="8" tooltip="This box contains a basic python script and can be used to create any python script box you would like.&#x0A;&#x0A;To edit its script, double-click on it." x="405" y="138"><bitmap>media/images/box/box-python-script.png</bitmap><script language="4"><content><![CDATA[
+            self.onFailure()]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Output name="onSuccess" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished successfully." id="3" /><Output name="onFailure" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished unsuccessfully." id="4" /></Box><Box name="PersonDeteection" id="3" localization="8" tooltip="This box contains a basic python script and can be used to create any python script box you would like.&#x0A;&#x0A;To edit its script, double-click on it." x="820" y="170"><bitmap>media/images/box/box-python-script.png</bitmap><script language="4"><content><![CDATA[
 class MyClass(GeneratedClass):
 
     def __init__(self):
@@ -302,4 +302,96 @@ class MyClass(GeneratedClass):
 
     def onInput_onStop(self):
         self.stopDetection()
-        self.onStopped()]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="personDetected" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /></Box><Link inputowner="2" indexofinput="2" outputowner="0" indexofoutput="2" /><Link inputowner="3" indexofinput="2" outputowner="2" indexofoutput="3" /><Link inputowner="1" indexofinput="9" outputowner="3" indexofoutput="4" /></Diagram></BehaviorKeyframe></BehaviorLayer></Timeline></Box></ChoregrapheProject>
+        self.onStopped()]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="personDetected" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /></Box><Box name="StartPosition" id="4" localization="8" tooltip="This box contains a basic python script and can be used to create any python script box you would like.&#x0A;&#x0A;To edit its script, double-click on it." x="432" y="140"><bitmap>media/images/box/box-python-script.png</bitmap><script language="4"><content><![CDATA[
+class MyClass(GeneratedClass):
+
+    def __init__(self):
+        GeneratedClass.__init__(self)
+
+    def onLoad(self):
+        from naoqi import ALProxy
+
+        self.motion = ALProxy(
+            "ALMotion",
+            self.session()
+        )
+
+        self.life = ALProxy(
+            "ALAutonomousLife",
+            self.session()
+        )
+
+    def onUnload(self):
+        pass
+
+    def onInput_onStart(self):
+        import time
+
+        print("Pepper: Initialisierung gestartet")
+
+        # 1. Pepper aufwecken
+        self.motion.wakeUp()
+
+        time.sleep(2)
+
+        # 2. Autonome Bewegungen einzeln deaktivieren
+        # KEIN setState("disabled") verwenden!
+        abilities = [
+            "BackgroundMovement",
+            "BasicAwareness",
+            "ListeningMovement",
+            "SpeakingMovement"
+        ]
+
+        for ability in abilities:
+            try:
+                self.life.setAutonomousAbilityEnabled(
+                    ability,
+                    False
+                )
+                print(ability, "deaktiviert")
+            except Exception as e:
+                print("Fehler bei", ability, e)
+
+        # 3. Startposition: nur Kopf und linker Arm
+        names = [
+            "HeadYaw",
+            "HeadPitch",
+            "LShoulderPitch",
+            "LShoulderRoll",
+            "LElbowYaw",
+            "LElbowRoll"
+        ]
+
+        angles = [
+            0.0,
+            -0.10,
+            1.2,
+            0.20,
+            -1.2,
+            -0.5
+        ]
+
+        self.motion.angleInterpolationWithSpeed(
+            names,
+            angles,
+            0.15
+        )
+
+        print("Pepper: Startposition erreicht")
+
+        self.onStopped()
+
+    def onInput_onStop(self):
+        self.onStopped()]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="onStopped" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /></Box><Box name="Python Script" id="5" localization="8" tooltip="This box contains a basic python script and can be used to create any python script box you would like.&#x0A;&#x0A;To edit its script, double-click on it." x="508" y="311"><bitmap>media/images/box/box-python-script.png</bitmap><script language="4"><content><![CDATA[
+class MyClass(GeneratedClass):
+
+    def onLoad(self):
+        print("Python-Block geladen")
+
+    def onInput_onStart(self):
+        print("PYTHON-BLOCK WURDE GESTARTET")
+        self.onStopped()
+
+    def onInput_onStop(self):
+        self.onStopped()]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="onStopped" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /></Box><Link inputowner="2" indexofinput="2" outputowner="0" indexofoutput="2" /><Link inputowner="1" indexofinput="9" outputowner="3" indexofoutput="4" /><Link inputowner="4" indexofinput="2" outputowner="2" indexofoutput="3" /><Link inputowner="5" indexofinput="2" outputowner="2" indexofoutput="3" /><Link inputowner="3" indexofinput="2" outputowner="4" indexofoutput="4" /></Diagram></BehaviorKeyframe></BehaviorLayer></Timeline></Box></ChoregrapheProject>
