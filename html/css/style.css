@@ -1,0 +1,126 @@
+
+/* GRUNDEINSTELLUNGEN */
+
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    --blue: #2364a0;
+    --dark-blue: #183653;
+    --green: #18864b;
+    --light-blue: #eaf1f8;
+    --light-green: #e0f3e5;
+    --light-yellow: #fff0ce;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: var(--light-blue);
+    color: var(--dark-blue);
+}
+
+/* ANSICHTEN */
+
+.screen {
+    display: none;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 35px 22px;
+
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    text-align: center;
+}
+
+.screen.active {
+    display: flex;
+}
+
+/* TEXTE */
+
+h1 {
+    font-size: clamp(30px, 6vw, 48px);
+    margin-bottom: 15px;
+}
+
+p {
+    font-size: clamp(19px, 3vw, 25px);
+    line-height: 1.4;
+    max-width: 650px;
+}
+
+/* ROBOT-ILLUSTRATION */
+
+.robot {
+    font-size: 85px;
+    margin: 15px;
+}
+
+/* BUTTONS */
+
+button {
+    border: none;
+    border-radius: 18px;
+    padding: 22px 30px;
+
+    font-size: 23px;
+    font-weight: bold;
+
+    cursor: pointer;
+
+    width: 100%;
+    max-width: 330px;
+
+    margin: 10px;
+
+    transition: transform 0.15s ease;
+}
+
+button:active {
+    transform: scale(0.96);
+}
+
+button:focus-visible {
+    outline: 4px solid var(--dark-blue);
+    outline-offset: 4px;
+}
+
+/* BUTTON-FARBEN */
+
+.yes {
+    background: var(--green);
+    color: white;
+}
+
+.no {
+    background: #d7e1eb;
+    color: var(--dark-blue);
+}
+
+.info {
+    background: var(--blue);
+    color: white;
+}
+
+/* STATUSFARBEN */
+
+.warning {
+    background: var(--light-yellow);
+    color: #79500a;
+}
+
+.success {
+    background: var(--light-green);
+    color: #176b38;
+}
+
+/* KLEINER HINWEISTEXT */
+
+.small {
+    font-size: 17px;
+    font-weight: normal;
+}

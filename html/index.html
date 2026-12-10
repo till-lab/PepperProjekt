@@ -1,0 +1,89 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Pepper – Fußgängerassistenz</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <!-- STARTSEITE -->
+    <section id="start" class="screen active">
+        <div class="robot">🤖</div>
+        <h1>Hallo! 👋</h1>
+        <p>Möchtest du die Straße zur Mensa überqueren?</p>
+
+        <button class="yes" onclick="answerYes()">
+            JA, gerne!
+        </button>
+
+        <button class="no" onclick="answerNo()">
+            Nein, danke.
+        </button>
+    </section>
+
+    <!-- SICHERHEITSPRÜFUNG -->
+    <section id="check" class="screen warning">
+        <div class="robot">🚗</div>
+        <h1>Bitte warten!</h1>
+        <p>Die Verkehrssituation wird überprüft.</p>
+
+        <p class="small">
+            Dies ist eine Demonstration.
+            Es findet keine echte Verkehrserkennung statt.
+        </p>
+
+        <button class="info" onclick="startCrossingSimulation()">
+            Simulation: Weiter
+        </button>
+
+        <button class="no" onclick="cancelCrossing()">
+            Abbrechen
+        </button>
+    </section>
+
+    <!-- ÜBERQUERUNG -->
+    <section id="crossing" class="screen success">
+        <div class="robot">🤖</div>
+        <h1>Wir begleiten dich!</h1>
+        <p>Bitte achte weiterhin selbst auf den Verkehr.</p>
+
+        <div class="robot">🚶 ➡️ 🚶</div>
+
+        <button class="yes" onclick="finishCrossing()">
+            Überquerung beendet
+        </button>
+    </section>
+
+    <!-- ABSCHLUSS -->
+    <section id="finish" class="screen">
+        <div class="robot">😊</div>
+        <h1>Geschafft!</h1>
+        <p>Ich wünsche dir einen guten Appetit in der Mensa!</p>
+
+        <button class="info" onclick="cancelCrossing()">
+            Zurück zum Start
+        </button>
+    </section>
+
+    <!-- VERABSCHIEDUNG -->
+    <section id="goodbye" class="screen">
+        <div class="robot">👋</div>
+        <h1>Alles klar!</h1>
+        <p>Ich wünsche dir einen schönen Tag!</p>
+
+        <button class="info" onclick="cancelCrossing()">
+            Zurück
+        </button>
+    </section>
+
+    <script src="js/app.js"></script>
+
+</body>
+</html>
