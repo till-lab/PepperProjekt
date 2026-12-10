@@ -4,6 +4,8 @@
  * Tablet-Steuerung und Pepper-Kommunikation
  */
 
+console.log("PEPPER JAVASCRIPT WIRD AUSGEFÜHRT!");
+
 // =====================================
 // 1. ANSICHTEN STEUERN
 // =====================================
@@ -54,7 +56,26 @@ function sendPepperEvent(eventName) {
 // =====================================
 
 function answerYes() {
-    sendPepperEvent("crossing_yes");
+
+    document.getElementById("jsTest").innerHTML =
+        "JA wurde angeklickt!";
+
+    console.log("JA wurde angeklickt!");
+
+    if (window.ALTabletBinding &&
+        typeof window.ALTabletBinding.raiseEvent === "function") {
+
+        document.getElementById("jsTest").innerHTML =
+            "JA angeklickt - Ereignis wird gesendet!";
+
+        window.ALTabletBinding.raiseEvent("crossing_yes");
+
+    } else {
+
+        document.getElementById("jsTest").innerHTML =
+            "FEHLER: ALTabletBinding fehlt!";
+    }
+
     showScreen("check");
 }
 

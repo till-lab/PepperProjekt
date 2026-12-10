@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?><ChoregrapheProject xmlns="http://www.aldebaran-robotics.com/schema/choregraphe/project.xsd" xar_version="3"><Box name="root" id="-1" localization="8" tooltip="Root box of Choregraphe&apos;s behavior. Highest level possible." x="0" y="0"><bitmap>media/images/box/root.png</bitmap><script language="4"><content><![CDATA[]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="onStopped" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /><Timeline enable="0"><BehaviorLayer name="behavior_layer1"><BehaviorKeyframe name="keyframe1" index="1"><Diagram scale="168.179"><Box name="PepperLogik" id="1" localization="8" tooltip="This box contains a basic python script and can be used to create any python script box you would like.&#x0A;&#x0A;To edit its script, double-click on it." x="1155" y="86"><bitmap>media/images/box/box-python-script.png</bitmap><script language="4"><content><![CDATA[
+<?xml version="1.0" encoding="UTF-8" ?><ChoregrapheProject xmlns="http://www.aldebaran-robotics.com/schema/choregraphe/project.xsd" xar_version="3"><Box name="root" id="-1" localization="8" tooltip="Root box of Choregraphe&apos;s behavior. Highest level possible." x="0" y="0"><bitmap>media/images/box/root.png</bitmap><script language="4"><content><![CDATA[]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="onStopped" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /><Timeline enable="0"><BehaviorLayer name="behavior_layer1"><BehaviorKeyframe name="keyframe1" index="1"><Diagram scale="168.179"><Box name="PepperLogik" id="1" localization="8" tooltip="This box contains a basic python script and can be used to create any python script box you would like.&#x0A;&#x0A;To edit its script, double-click on it." x="1259" y="146"><bitmap>media/images/box/box-python-script.png</bitmap><script language="4"><content><![CDATA[
 from naoqi import ALProxy
 
 class MyClass(GeneratedClass):
@@ -28,9 +28,12 @@ class MyClass(GeneratedClass):
 
     def connectTablet(self):
         if self.tabletService and self.tabletSignalId is not None:
+            self.logger.info("Tablet-Verbindung besteht bereits")
             return
 
         try:
+            self.logger.info("Versuche Tablet-Verbindung aufzubauen")
+
             self.tabletService = self.session().service(
                 "ALTabletService"
             )
@@ -41,7 +44,10 @@ class MyClass(GeneratedClass):
                 )
             )
 
-            self.logger.info("Tablet-Verbindung erfolgreich")
+            self.logger.info(
+                "Tablet-Verbindung erfolgreich. Signal-ID: " +
+                str(self.tabletSignalId)
+            )
 
         except Exception as e:
             self.logger.error(
@@ -203,25 +209,30 @@ class MyClass(GeneratedClass):
         if state:
             self.onSuccess()
         else:
-            self.onFailure()]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Output name="onSuccess" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished successfully." id="3" /><Output name="onFailure" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished unsuccessfully." id="4" /></Box><Box name="PersonDeteection" id="3" localization="8" tooltip="This box contains a basic python script and can be used to create any python script box you would like.&#x0A;&#x0A;To edit its script, double-click on it." x="820" y="170"><bitmap>media/images/box/box-python-script.png</bitmap><script language="4"><content><![CDATA[
+            self.onFailure()]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Output name="onSuccess" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished successfully." id="3" /><Output name="onFailure" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished unsuccessfully." id="4" /></Box><Box name="PersonDeteection" id="3" localization="8" tooltip="This box contains a basic python script and can be used to create any python script box you would like.&#x0A;&#x0A;To edit its script, double-click on it." x="836" y="181"><bitmap>media/images/box/box-python-script.png</bitmap><script language="4"><content><![CDATA[
 class MyClass(GeneratedClass):
 
     def __init__(self):
         GeneratedClass.__init__(self)
+
         self.peopleService = None
         self.memory = None
+
         self.personSubscriber = None
         self.personConnection = None
+
         self.isRunning = False
         self.hasDetectedPerson = False
+        self.isSubscribed = False
 
     def onLoad(self):
-        pass
+        self.logger.info("PersonDetection geladen")
 
     def onUnload(self):
         self.stopDetection()
 
     def onInput_onStart(self):
+
         if self.isRunning:
             return
 
@@ -229,18 +240,48 @@ class MyClass(GeneratedClass):
         self.hasDetectedPerson = False
 
         try:
+            # NAOqi-Dienste verbinden
             self.peopleService = self.session().service(
                 "ALPeoplePerception"
             )
 
-            self.memory = self.session().service("ALMemory")
+            self.memory = self.session().service(
+                "ALMemory"
+            )
 
-            # Personenerkennung aktivieren
+            self.logger.info(
+                "ALMemory und ALPeoplePerception verbunden"
+            )
+
+            # Maximale Erkennungsreichweite einstellen
+            try:
+                self.peopleService.setMaximumDetectionRange(2.5)
+
+                self.logger.info(
+                    "Erkennungsreichweite auf 2.5 Meter gesetzt"
+                )
+
+            except Exception as e:
+                self.logger.warning(
+                    "Reichweite konnte nicht eingestellt werden: "
+                    + str(e)
+                )
+
+            # Personenerkennung starten
             self.peopleService.subscribe(
                 "PepperPersonDetection"
             )
 
-            # Ereignis fuer neue Personen abonnieren
+            self.isSubscribed = True
+
+            self.logger.info(
+                "Personenerkennung erfolgreich gestartet"
+            )
+
+            # Sichtbare Personen abfragen
+            self.checkVisiblePeople()
+
+            # Ereignis fuer neu erkannte Personen abonnieren
             self.personSubscriber = self.memory.subscriber(
                 "PeoplePerception/JustArrived"
             )
@@ -252,16 +293,18 @@ class MyClass(GeneratedClass):
             )
 
             self.logger.info(
-                "Personenerkennung erfolgreich gestartet"
+                "Personenerkennung wartet auf Personen"
             )
 
         except Exception as e:
             self.logger.error(
                 "Fehler bei Personenerkennung: " + str(e)
             )
+
             self.stopDetection()
 
     def onPersonDetected(self, personId):
+
         if not self.isRunning:
             return
 
@@ -271,28 +314,78 @@ class MyClass(GeneratedClass):
         self.hasDetectedPerson = True
 
         self.logger.info(
-            "Person erkannt: " + str(personId)
+            "Person erkannt. ID: " + str(personId)
         )
 
         # Ausgang der Box aktivieren
         self.personDetected()
 
-    def stopDetection(self):
-        self.isRunning = False
+    def checkVisiblePeople(self):
 
         try:
+            if self.memory is None:
+                self.logger.error(
+                    "ALMemory ist nicht verbunden!"
+                )
+                return
+
+            visiblePeople = self.memory.getData(
+                "PeoplePerception/VisiblePeopleList"
+            )
+
+            self.logger.info(
+                "Aktuell sichtbare Personen: "
+                + str(visiblePeople)
+            )
+
+            if visiblePeople and not self.hasDetectedPerson:
+
+                self.hasDetectedPerson = True
+
+                self.logger.info(
+                    "Bereits sichtbare Person erkannt"
+                )
+
+                self.personDetected()
+
+        except Exception as e:
+            self.logger.error(
+                "Fehler beim Auslesen sichtbarer Personen: "
+                + str(e)
+            )
+
+    def stopDetection(self):
+
+        self.isRunning = False
+
+        # Ereignisverbindung trennen
+        try:
             if self.personSubscriber is not None:
+
                 if self.personConnection is not None:
                     self.personSubscriber.signal.disconnect(
                         self.personConnection
                     )
 
-                self.personSubscriber = None
-                self.personConnection = None
+        except Exception as e:
+            self.logger.error(
+                "Fehler beim Trennen des Subscribers: "
+                + str(e)
+            )
 
-            if self.peopleService is not None:
+        self.personSubscriber = None
+        self.personConnection = None
+
+        # Personenerkennung beenden
+        try:
+            if self.peopleService is not None and self.isSubscribed:
+
                 self.peopleService.unsubscribe(
                     "PepperPersonDetection"
+                )
+
+                self.logger.info(
+                    "Personenerkennung beendet"
                 )
 
         except Exception as e:
@@ -300,7 +393,11 @@ class MyClass(GeneratedClass):
                 "Fehler beim Stoppen: " + str(e)
             )
 
+        self.isSubscribed = False
+        self.hasDetectedPerson = False
+
     def onInput_onStop(self):
+
         self.stopDetection()
         self.onStopped()]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="personDetected" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /></Box><Box name="StartPosition" id="4" localization="8" tooltip="This box contains a basic python script and can be used to create any python script box you would like.&#x0A;&#x0A;To edit its script, double-click on it." x="432" y="140"><bitmap>media/images/box/box-python-script.png</bitmap><script language="4"><content><![CDATA[
 class MyClass(GeneratedClass):
@@ -394,4 +491,4 @@ class MyClass(GeneratedClass):
         self.onStopped()
 
     def onInput_onStop(self):
-        self.onStopped()]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="onStopped" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /></Box><Link inputowner="2" indexofinput="2" outputowner="0" indexofoutput="2" /><Link inputowner="1" indexofinput="9" outputowner="3" indexofoutput="4" /><Link inputowner="4" indexofinput="2" outputowner="2" indexofoutput="3" /><Link inputowner="5" indexofinput="2" outputowner="2" indexofoutput="3" /><Link inputowner="3" indexofinput="2" outputowner="4" indexofoutput="4" /></Diagram></BehaviorKeyframe></BehaviorLayer></Timeline></Box></ChoregrapheProject>
+        self.onStopped()]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="onStopped" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /></Box><Link inputowner="2" indexofinput="2" outputowner="0" indexofoutput="2" /><Link inputowner="4" indexofinput="2" outputowner="2" indexofoutput="3" /><Link inputowner="5" indexofinput="2" outputowner="2" indexofoutput="3" /><Link inputowner="3" indexofinput="2" outputowner="4" indexofoutput="4" /><Link inputowner="1" indexofinput="9" outputowner="3" indexofoutput="4" /></Diagram></BehaviorKeyframe></BehaviorLayer></Timeline></Box></ChoregrapheProject>

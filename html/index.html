@@ -1,17 +1,32 @@
-
 <!DOCTYPE html>
 <html lang="de">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
-
     <title>Pepper – Fußgängerassistenz</title>
-
     <link rel="stylesheet" href="css/style.css">
 </head>
 
 <body>
+
+    <div id="debugLog" style="
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        max-height: 150px;
+        overflow-y: auto;
+        background: black;
+        color: lime;
+        font-size: 13px;
+        z-index: 99999;
+    ">
+        JavaScript Debug gestartet
+    </div>
+
+
+
 
     <!-- STARTSEITE -->
     <section id="start" class="screen active">
@@ -198,7 +213,128 @@
     </section>
 
 
-    <script src="js/app.js"></script>
+    <!--<script src="js/app.js"></script>-->
 
+
+
+<script>
+
+
+/* Pepper Fußgängerassistenz – kompatible JavaScript-Version */
+
+function debugLog(message) {
+    var log = document.getElementById("debugLog");
+
+    if (log) {
+        log.appendChild(document.createElement("br"));
+        log.appendChild(document.createTextNode(message));
+    }
+}
+
+function showScreen(screenId) {
+    var screens = document.querySelectorAll(".screen");
+    var i;
+
+    for (i = 0; i < screens.length; i++) {
+        screens[i].classList.remove("active");
+    }
+
+    var selectedScreen = document.getElementById(screenId);
+
+    if (selectedScreen) {
+        selectedScreen.classList.add("active");
+        debugLog("Ansicht gewechselt: " + screenId);
+    } else {
+        debugLog("FEHLER: Ansicht nicht gefunden: " + screenId);
+    }
+}
+
+function sendPepperEvent(eventName) {
+    debugLog("Sende Ereignis: " + eventName);
+
+    if (window.ALTabletBinding &&
+        typeof window.ALTabletBinding.raiseEvent === "function") {
+
+        try {
+            window.ALTabletBinding.raiseEvent(eventName);
+            debugLog("Ereignis an Pepper gesendet: " + eventName);
+        } catch (e) {
+            debugLog("Fehler beim Senden: " + e);
+        }
+
+    } else {
+        debugLog("FEHLER: ALTabletBinding fehlt!");
+    }
+}
+
+function answerYes() {
+    debugLog("JA BUTTON GEDRUECKT!");
+
+    var test = document.getElementById("jsTest");
+    if (test) {
+        test.innerHTML = "JA wurde angeklickt!";
+    }
+
+    sendPepperEvent("crossing_yes");
+    showScreen("check");
+}
+
+function answerNo() {
+    debugLog("NEIN BUTTON GEDRUECKT!");
+    sendPepperEvent("crossing_no");
+    showScreen("goodbye");
+}
+
+function cancelCrossing() {
+    debugLog("ABBRUCH GEDRUECKT!");
+    sendPepperEvent("crossing_cancelled");
+    showScreen("start");
+}
+
+function finishCrossing() {
+    debugLog("ABSCHLUSS GEDRUECKT!");
+    sendPepperEvent("crossing_finished");
+    showScreen("finish");
+}
+
+function startCrossingSimulation() {
+    debugLog("SIMULATION GEDRUECKT!");
+    sendPepperEvent("crossing_simulation_started");
+    showScreen("crossing");
+}
+
+/* Funktionen für Choregraphe */
+window.PepperTablet = {
+    showScreen: function(screenId) {
+        showScreen(screenId);
+    },
+
+    showWelcome: function() {
+        showScreen("start");
+    },
+
+    showTrafficCheck: function() {
+        showScreen("check");
+    },
+
+    showCrossing: function() {
+        showScreen("crossing");
+    },
+
+    showFinish: function() {
+        showScreen("finish");
+    },
+
+    showGoodbye: function() {
+        showScreen("goodbye");
+    }
+};
+
+/* Initialisierung */
+debugLog("JavaScript vollständig geladen.");
+showScreen("start");
+
+
+</script>
 </body>
 </html>
