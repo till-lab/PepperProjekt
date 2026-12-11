@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?><ChoregrapheProject xmlns="http://www.aldebaran-robotics.com/schema/choregraphe/project.xsd" xar_version="3"><Box name="root" id="-1" localization="8" tooltip="Root box of Choregraphe&apos;s behavior. Highest level possible." x="0" y="0"><bitmap>media/images/box/root.png</bitmap><script language="4"><content><![CDATA[]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="onStopped" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /><Timeline enable="0"><BehaviorLayer name="behavior_layer1"><BehaviorKeyframe name="keyframe1" index="1"><Diagram scale="168.179"><Box name="PepperLogik" id="1" localization="8" tooltip="This box contains a basic python script and can be used to create any python script box you would like.&#x0A;&#x0A;To edit its script, double-click on it." x="680" y="47"><bitmap>media/images/box/box-python-script.png</bitmap><script language="4"><content><![CDATA[
+<?xml version="1.0" encoding="UTF-8" ?><ChoregrapheProject xmlns="http://www.aldebaran-robotics.com/schema/choregraphe/project.xsd" xar_version="3"><Box name="root" id="-1" localization="8" tooltip="Root box of Choregraphe&apos;s behavior. Highest level possible." x="0" y="0"><bitmap>media/images/box/root.png</bitmap><script language="4"><content><![CDATA[]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="onStopped" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /><Timeline enable="0"><BehaviorLayer name="behavior_layer1"><BehaviorKeyframe name="keyframe1" index="1"><Diagram scale="70.7107"><Box name="PepperLogik" id="1" localization="8" tooltip="This box contains a basic python script and can be used to create any python script box you would like.&#x0A;&#x0A;To edit its script, double-click on it." x="680" y="47"><bitmap>media/images/box/box-python-script.png</bitmap><script language="4"><content><![CDATA[
 from naoqi import ALProxy
 
 class MyClass(GeneratedClass):
@@ -210,7 +210,7 @@ class MyClass(GeneratedClass):
         if state:
             self.onSuccess()
         else:
-            self.onFailure()]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Output name="onSuccess" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished successfully." id="3" /><Output name="onFailure" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished unsuccessfully." id="4" /></Box><Box name="PersonDeteection" id="3" localization="8" tooltip="This box contains a basic python script and can be used to create any python script box you would like.&#x0A;&#x0A;To edit its script, double-click on it." x="463" y="321"><bitmap>media/images/box/box-python-script.png</bitmap><script language="4"><content><![CDATA[
+            self.onFailure()]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Output name="onSuccess" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished successfully." id="3" /><Output name="onFailure" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished unsuccessfully." id="4" /></Box><Box name="PersonDeteection" id="3" localization="8" tooltip="This box contains a basic python script and can be used to create any python script box you would like.&#x0A;&#x0A;To edit its script, double-click on it." x="483" y="364"><bitmap>media/images/box/box-python-script.png</bitmap><script language="4"><content><![CDATA[
 class MyClass(GeneratedClass):
 
     def __init__(self):
@@ -430,6 +430,9 @@ class MyClass(GeneratedClass):
         # 1. Pepper aufwecken
         self.motion.wakeUp()
 
+        memory = self.session().service("ALMemory")
+        memory.insertData("PepperDemo/StartPosition",            self.motion.getRobotPosition(True))
+
         time.sleep(2)
 
         # 2. Autonome Bewegungen einzeln deaktivieren
@@ -481,182 +484,345 @@ class MyClass(GeneratedClass):
         self.onStopped()
 
     def onInput_onStop(self):
-        self.onStopped()]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="onStopped" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /></Box><Box name="StrasseBeobachten" id="5" localization="8" tooltip="This box contains a basic python script and can be used to create any python script box you would like.&#x0A;&#x0A;To edit its script, double-click on it." x="1042" y="147"><bitmap>media/images/box/box-python-script.png</bitmap><script language="4"><content><![CDATA[
-import time
-import motion
+        self.onStopped()]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="onStopped" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /></Box><Box name="StrasseBeobachten" id="5" localization="8" tooltip="This box contains a basic python script and can be used to create any python script box you would like.&#x0A;&#x0A;To edit its script, double-click on it." x="1042" y="147"><bitmap>media/images/box/box-python-script.png</bitmap><script language="4"><content><![CDATA[import time
 
 class MyClass(GeneratedClass):
 
+    # Wiederholungen bei Hindernis
+    MAX_VERSUCHE = 3
+    PAUSE_SEK = 3.0
+
+    # Scan-Zone vor Pepper in Metern (1m tief x 1m breit)
+    X_MIN = 0.15
+    X_MAX = 1.15
+    Y_MIN = -0.50
+    Y_MAX = 0.50
+
     def __init__(self):
         GeneratedClass.__init__(self)
-
         self.motionProxy = None
+        self.memory = None
+        self.tts = None
         self.isRunning = False
+        self.stopRequested = False
 
     def onLoad(self):
-        self.logger.info("Verkehrsblick geladen")
+        self.logger.info("StrasseBeobachten geladen")
 
     def onUnload(self):
-        self.stopMovement()
+        self.stopRequested = True
+        self.isRunning = False
+
+    def say(self, text):
+        try:
+            if self.tts is None:
+                self.tts = self.session().service(
+                    "ALTextToSpeech"
+                )
+            self.tts.say(text)
+        except Exception as e:
+            self.logger.error("TTS-Fehler: " + str(e))
+
+    def scanBereich(self):
+        seiten = ["Front", "Left", "Right"]
+        base = "Device/SubDeviceList/Platform/LaserSensor/"
+        treffer = []
+
+        for seite in seiten:
+            for i in range(1, 16):
+                seg = "Seg%02d" % i
+                p = base + seite + "/Horizontal/" + seg
+                try:
+                    x = self.memory.getData(
+                        p + "/X/Sensor/Value"
+                    )
+                    y = self.memory.getData(
+                        p + "/Y/Sensor/Value"
+                    )
+                except Exception:
+                    continue
+
+                if x is None or y is None:
+                    continue
+                if abs(x) < 0.05 and abs(y) < 0.05:
+                    continue
+
+                if (self.X_MIN <= x <= self.X_MAX and
+                        self.Y_MIN <= y <= self.Y_MAX):
+                    treffer.append(
+                        (seite, seg, round(x, 2), round(y, 2))
+                    )
+
+        return treffer
+
+    def blickPruefung(self):
+        blicke = [
+            (-0.60, 2.0, "links"),
+            (0.60, 2.5, "rechts"),
+            (0.00, 2.0, "geradeaus")
+        ]
+
+        for yaw, dauer, richtung in blicke:
+            if self.stopRequested:
+                return False
+
+            self.motionProxy.angleInterpolation(
+                ["HeadYaw"], [yaw], [dauer], True
+            )
+            time.sleep(0.4)
+
+            treffer = self.scanBereich()
+            if treffer:
+                self.logger.warning(
+                    "Hindernis (" + richtung + "): "
+                    + str(treffer[0])
+                )
+                return False
+
+        return True
+
+    def warteAbbrechbar(self, sekunden):
+        waited = 0.0
+        while waited < sekunden:
+            if self.stopRequested:
+                return
+            time.sleep(0.2)
+            waited += 0.2
 
     def onInput_onStart(self):
-
         if self.isRunning:
             return
 
         self.isRunning = True
+        self.stopRequested = False
+        frei = False
 
         try:
             self.motionProxy = self.session().service(
                 "ALMotion"
             )
+            self.memory = self.session().service("ALMemory")
 
-            # Kopfbewegung aktivieren
             self.motionProxy.setStiffnesses(
-                ["HeadYaw", "HeadPitch"],
-                0.6
+                ["HeadYaw", "HeadPitch"], 0.8
             )
 
-            self.logger.info("Verkehrsblick gestartet")
+            versuch = 0
+            while (versuch < self.MAX_VERSUCHE and
+                   not self.stopRequested):
+                versuch += 1
+                self.logger.info(
+                    "Verkehrspruefung Versuch "
+                    + str(versuch) + "/" + str(self.MAX_VERSUCHE)
+                )
 
-            # 1. Nach links schauen
-            self.logger.info("Blick nach links")
+                if self.blickPruefung():
+                    frei = True
+                    break
 
+                if self.stopRequested:
+                    break
+
+                if versuch < self.MAX_VERSUCHE:
+                    self.say(
+                        "Die Strasse ist noch blockiert. "
+                        "Ich warte kurz."
+                    )
+                    self.warteAbbrechbar(self.PAUSE_SEK)
+                else:
+                    self.say(
+                        "Die Strasse bleibt blockiert. "
+                        "Vorgang abgebrochen."
+                    )
+
+            # Kopf wieder geradeaus stellen
             self.motionProxy.angleInterpolation(
-                ["HeadYaw"],
-                [-0.60],
-                [2.0],
-                True
+                ["HeadYaw"], [0.0], [1.5], True
             )
-
-            time.sleep(1.0)
-
-            # 2. Nach rechts schauen
-            self.logger.info("Blick nach rechts")
-
-            self.motionProxy.angleInterpolation(
-                ["HeadYaw"],
-                [0.60],
-                [2.5],
-                True
-            )
-
-            time.sleep(1.0)
-
-            # 3. Noch einmal nach links schauen
-            self.logger.info("Erneuter Blick nach links")
-
-            self.motionProxy.angleInterpolation(
-                ["HeadYaw"],
-                [-0.60],
-                [2.5],
-                True
-            )
-
-            time.sleep(1.0)
-
-            # 4. Wieder geradeaus schauen
-            self.logger.info("Blick geradeaus")
-
-            self.motionProxy.angleInterpolation(
-                ["HeadYaw"],
-                [0.0],
-                [2.0],
-                True
-            )
-
-            self.logger.info("Verkehrsblick abgeschlossen")
 
         except Exception as e:
-
+            frei = False
             self.logger.error(
-                "Fehler bei Kopfbewegung: " + str(e)
+                "Fehler Verkehrsblick: " + str(e)
             )
 
         finally:
-            self.stopMovement()
-            self.onStopped()
-
-    def stopMovement(self):
-
-        self.isRunning = False
-
-        try:
-            if self.motionProxy is not None:
-
-                self.motionProxy.setStiffnesses(
-                    ["HeadYaw", "HeadPitch"],
-                    0.0
-                )
-
-        except Exception as e:
-
-            self.logger.error(
-                "Fehler beim Stoppen: " + str(e)
-            )
+            self.isRunning = False
+            if frei and not self.stopRequested:
+                self.onStopped()
 
     def onInput_onStop(self):
-
-        self.stopMovement()
-        self.onStopped()]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="onStopped" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /></Box><Box name="DrehungZurStrasse" id="6" localization="8" tooltip="This box contains a basic python script and can be used to create any python script box you would like.&#x0A;&#x0A;To edit its script, double-click on it." x="866" y="142"><bitmap>media/images/box/box-python-script.png</bitmap><script language="4"><content><![CDATA[import math
+        self.stopRequested = True
+        if not self.isRunning:
+            self.onStopped()]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="onStopped" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /></Box><Box name="DrehungZurStrasse" id="6" localization="8" tooltip="This box contains a basic python script and can be used to create any python script box you would like.&#x0A;&#x0A;To edit its script, double-click on it." x="869" y="121"><bitmap>media/images/box/box-python-script.png</bitmap><script language="4"><content><![CDATA[import math
+import time
 
 class MyClass(GeneratedClass):
+
+    # ACHTUNG: Der RECHTE ARM ist defekt und wird nie angesprochen.
+    # Diese Box bewegt nur die Fahrbasis (Drehung).
+
+    # True = Hindernisschutz waehrend der Drehung komplett aus
+    SCHUTZ_AUS = True
+
+    # Verkleinerte Schutzabstaende in Metern
+    ORTHO_NEU = 0.2
+    TANG_NEU = 0.05
+
+    # Sekunden Zeit, um nach der Ansage zurueckzutreten
+    WARTEZEIT = 5.0
 
     def __init__(self):
         GeneratedClass.__init__(self)
         self.motionProxy = None
         self.isRunning = False
+        self.oldOrtho = 0.4
+        self.oldTang = 0.1
+        self.distChanged = False
+        self.protChanged = False
+
+    def logInfo(self, text):
+        self.logger.info(text)
+
+    def logErr(self, text):
+        self.logger.error(text)
 
     def onLoad(self):
-        self.logger.info("Drehungsblock geladen")
+        self.logInfo("Drehungsblock geladen")
 
     def onUnload(self):
         self.stopMovement()
+        self.restoreSafety()
+
+    def wrapAngle(self, a):
+        while a > math.pi:
+            a -= 2 * math.pi
+        while a < -math.pi:
+            a += 2 * math.pi
+        return a
+
+    def say(self, text):
+        try:
+            tts = self.session().service("ALTextToSpeech")
+            tts.say(text)
+        except Exception as e:
+            self.logErr("Sprachausgabe fehlgeschlagen: " + str(e))
+
+    def setReducedSafety(self):
+        try:
+            m = self.motionProxy
+            self.oldOrtho = m.getOrthogonalSecurityDistance()
+            self.oldTang = m.getTangentialSecurityDistance()
+
+            txt = "Alte Abstaende: "
+            txt += str(self.oldOrtho) + " / " + str(self.oldTang)
+            self.logInfo(txt)
+
+            m.setOrthogonalSecurityDistance(self.ORTHO_NEU)
+            m.setTangentialSecurityDistance(self.TANG_NEU)
+            self.distChanged = True
+            self.logInfo("Abstaende verkleinert")
+
+        except Exception as e:
+            self.logErr("Abstaende nicht aenderbar: " + str(e))
+
+        if self.SCHUTZ_AUS:
+            try:
+                self.motionProxy.setExternalCollisionProtectionEnabled(
+                    "Move", False
+                )
+                self.protChanged = True
+                self.logInfo("Hindernisschutz fuer Drehung AUS")
+            except Exception as e:
+                self.logErr("Schutz nicht abschaltbar: " + str(e))
+
+    def restoreSafety(self):
+        try:
+            if self.motionProxy is None:
+                return
+
+            if self.distChanged:
+                self.motionProxy.setOrthogonalSecurityDistance(
+                    self.oldOrtho
+                )
+                self.motionProxy.setTangentialSecurityDistance(
+                    self.oldTang
+                )
+                self.distChanged = False
+                self.logInfo("Abstaende zurueckgesetzt")
+
+            if self.protChanged:
+                self.motionProxy.setExternalCollisionProtectionEnabled(
+                    "Move", True
+                )
+                self.protChanged = False
+                self.logInfo("Hindernisschutz wieder AN")
+
+        except Exception as e:
+            self.logErr("Schutz nicht zurueckgesetzt: " + str(e))
 
     def onInput_onStart(self):
         if self.isRunning:
             return
 
         self.isRunning = True
+        ok = False
 
         try:
             self.motionProxy = self.session().service("ALMotion")
 
-            self.logger.info("Aktiviere Bewegungssteuerung")
+            # Kein wakeUp: es kann den rechten Arm bewegen.
+            # Pepper muss schon wach sein.
+            if not self.motionProxy.robotIsWakeUp():
+                raise Exception("Pepper ist nicht wach")
 
-            self.motionProxy.wakeUp()
+            # Erst ansagen und Zeit zum Zurueckgehen geben
+            self.say("Ich drehe mich jetzt. Bitte geh einen Schritt zurueck.")
+            time.sleep(self.WARTEZEIT)
+
+            # Arme beim Fahren nicht mitbewegen (rechts nie)
             self.motionProxy.setMoveArmsEnabled(False, False)
 
-            positionBefore = self.motionProxy.getRobotPosition(True)
+            self.setReducedSafety()
 
-            self.logger.info(
-                "Position vorher: " + str(positionBefore)
-            )
+            before = self.motionProxy.getRobotPosition(True)
+            self.logInfo("Vor Drehung: " + str(before))
 
-            self.logger.info("Starte 180-Grad-Drehung")
+            self.logInfo("Starte 180-Grad-Drehung")
+            res = self.motionProxy.moveTo(0.0, 0.0, math.pi)
+            self.logInfo("Drehung Rueckgabe: " + str(res))
 
-            self.motionProxy.moveTo(
-                0.0,
-                0.0,
-                math.pi
-            )
+            after = self.motionProxy.getRobotPosition(True)
+            self.logInfo("Nach Drehung: " + str(after))
 
-            positionAfter = self.motionProxy.getRobotPosition(True)
+            diff = self.wrapAngle(after[2] - before[2])
+            deg = math.degrees(abs(diff))
+            self.logInfo("Gedreht (Grad): " + str(deg))
 
-            self.logger.info(
-                "Position nachher: " + str(positionAfter)
-            )
-
-            self.logger.info("Drehungsbefehl beendet")
+            if deg < 150:
+                self.logErr("Drehung blockiert - Ablauf gestoppt")
+                self.say("Ich kann mich gerade nicht drehen.")
+            else:
+                ok = True
 
         except Exception as e:
-            self.logger.error(
-                "Fehler bei der Drehung: " + str(e)
-            )
+            self.logErr("Fehler bei der Drehung: " + str(e))
 
         finally:
+            self.restoreSafety()
+
+            try:
+                # Rechter Arm bleibt gesperrt
+                self.motionProxy.setMoveArmsEnabled(True, False)
+            except Exception:
+                pass
+
             self.isRunning = False
-            self.onStopped()
+
+            # Nur weitermachen, wenn die Drehung wirklich geklappt hat.
+            # Sonst wuerde Pepper danach in die falsche Richtung fahren.
+            if ok:
+                self.onStopped()
 
     def stopMovement(self):
         self.isRunning = False
@@ -666,10 +832,787 @@ class MyClass(GeneratedClass):
                 self.motionProxy.stopMove()
 
         except Exception as e:
-            self.logger.error(
-                "Fehler beim Stoppen: " + str(e)
-            )
+            self.logErr("Fehler beim Stoppen: " + str(e))
 
     def onInput_onStop(self):
         self.stopMovement()
-        self.onStopped()]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="onStopped" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /></Box><Link inputowner="2" indexofinput="2" outputowner="0" indexofoutput="2" /><Link inputowner="4" indexofinput="2" outputowner="2" indexofoutput="3" /><Link inputowner="6" indexofinput="2" outputowner="1" indexofoutput="11" /><Link inputowner="5" indexofinput="2" outputowner="6" indexofoutput="4" /><Link inputowner="1" indexofinput="9" outputowner="4" indexofoutput="4" /></Diagram></BehaviorKeyframe></BehaviorLayer></Timeline></Box></ChoregrapheProject>
+        self.restoreSafety()
+        self.onStopped()]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="onStopped" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /></Box><Box name="Vorfahren" id="7" localization="8" tooltip="Pepper fährt x Meter vor" x="1223" y="152"><bitmap>media/images/box/box-python-script.png</bitmap><script language="4"><content><![CDATA[import math
+
+class MyClass(GeneratedClass):
+
+    def __init__(self):
+        GeneratedClass.__init__(self)
+        self.motion = None
+        self.isRunning = False
+
+    def onLoad(self):
+        self.logger.info("Vorfahren geladen")
+
+    def onUnload(self):
+        self.stopMovement()
+
+    def onInput_onStart(self):
+        if self.isRunning:
+            return
+
+        self.isRunning = True
+
+        try:
+            self.motion = self.session().service("ALMotion")
+            memory = self.session().service("ALMemory")
+
+            if not self.motion.robotIsWakeUp():
+                raise Exception("Pepper ist nicht wach")
+
+            memory.insertData("PepperDemo/AbsperrenDrehung", 0.0)
+
+            # Kopf wieder steif machen und geradeaus ausrichten
+            self.motion.setStiffnesses(
+                ["HeadYaw", "HeadPitch"], 1.0
+            )
+            self.motion.angleInterpolation(
+                ["HeadYaw", "HeadPitch"],
+                [0.0, -0.10],
+                [1.5, 1.5],
+                True
+            )
+
+            self.motion.setExternalCollisionProtectionEnabled(
+                "Move", True
+            )
+            self.motion.setMoveArmsEnabled(False, False)
+
+            before = self.motion.getRobotPosition(True)
+            self.logger.info("Position vorher: " + str(before))
+
+            self.motion.moveTo(1.0, 0.0, 0.0)
+
+            after = self.motion.getRobotPosition(True)
+            self.logger.info("Position nachher: " + str(after))
+
+            dx = after[0] - before[0]
+            dy = after[1] - before[1]
+            dist = math.sqrt(dx * dx + dy * dy)
+            self.logger.info("Strecke: " + str(dist) + " m")
+
+        except Exception as e:
+            self.logger.error("Fehler beim Vorfahren: " + str(e))
+
+        finally:
+            try:
+                if self.motion is not None:
+                    self.motion.setMoveArmsEnabled(True, False)
+            except Exception:
+                pass
+
+            self.isRunning = False
+            self.onStopped()
+
+    def stopMovement(self):
+        self.isRunning = False
+        try:
+            if self.motion is not None:
+                self.motion.stopMove()
+        except Exception as e:
+            self.logger.error("Fehler beim Stoppen: " + str(e))
+
+    def onInput_onStop(self):
+        self.stopMovement()
+        self.onStopped()]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="onStopped" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /></Box><Box name="Reset" id="8" localization="8" tooltip="" x="578" y="655"><bitmap>media/images/box/box-python-script.png</bitmap><script language="4"><content><![CDATA[import math
+import time
+
+class MyClass(GeneratedClass):
+
+    # True = Hindernisschutz waehrend der Drehung komplett aus
+    SCHUTZ_AUS = False
+
+    # Verkleinerte Schutzabstaende in Metern
+    ORTHO_NEU = 0.2
+    TANG_NEU = 0.05
+
+    # Sekunden Zeit, um nach der Ansage zurueckzutreten
+    WARTEZEIT = 6.0
+
+    # Exakter Key aus Box Absperren (Wert in Bogenmass)
+    MEM_KEY = "PepperDemo/AbsperrenDrehung"
+
+    def __init__(self):
+        GeneratedClass.__init__(self)
+        self.motion = None
+        self.isRunning = False
+        self.oldOrtho = 0.4
+        self.oldTang = 0.1
+        self.distChanged = False
+        self.protChanged = False
+
+    def logInfo(self, text):
+        self.logger.info(text)
+
+    def logErr(self, text):
+        self.logger.error(text)
+
+    def onLoad(self):
+        self.logInfo("Reset geladen")
+
+    def onUnload(self):
+        self.stopMovement()
+        self.restoreSafety()
+
+    def wrapAngle(self, a):
+        while a > math.pi:
+            a -= 2 * math.pi
+        while a < -math.pi:
+            a += 2 * math.pi
+        return a
+
+    def say(self, text):
+        try:
+            tts = self.session().service("ALTextToSpeech")
+            tts.say(text)
+        except Exception as e:
+            self.logErr("Sprachausgabe fehlgeschlagen: " + str(e))
+
+    def setReducedSafety(self):
+        try:
+            m = self.motion
+            self.oldOrtho = m.getOrthogonalSecurityDistance()
+            self.oldTang = m.getTangentialSecurityDistance()
+
+            txt = "Alte Abstaende: "
+            txt += str(self.oldOrtho) + " / " + str(self.oldTang)
+            self.logInfo(txt)
+
+            m.setOrthogonalSecurityDistance(self.ORTHO_NEU)
+            m.setTangentialSecurityDistance(self.TANG_NEU)
+            self.distChanged = True
+            self.logInfo("Abstaende verkleinert")
+
+        except Exception as e:
+            self.logErr("Abstaende nicht aenderbar: " + str(e))
+
+        if self.SCHUTZ_AUS:
+            try:
+                self.motion.setExternalCollisionProtectionEnabled(
+                    "Move", False
+                )
+                self.protChanged = True
+                self.logInfo("Hindernisschutz fuer Fahrt AUS")
+            except Exception as e:
+                self.logErr("Schutz nicht abschaltbar: " + str(e))
+
+    def restoreSafety(self):
+        try:
+            if self.motion is None:
+                return
+
+            if self.distChanged:
+                self.motion.setOrthogonalSecurityDistance(
+                    self.oldOrtho
+                )
+                self.motion.setTangentialSecurityDistance(
+                    self.oldTang
+                )
+                self.distChanged = False
+                self.logInfo("Abstaende zurueckgesetzt")
+
+            if self.protChanged:
+                self.motion.setExternalCollisionProtectionEnabled(
+                    "Move", True
+                )
+                self.protChanged = False
+                self.logInfo("Hindernisschutz wieder AN")
+
+        except Exception as e:
+            self.logErr("Schutz nicht zurueckgesetzt: " + str(e))
+
+    def onInput_onStart(self):
+        if self.isRunning:
+            return
+
+        self.isRunning = True
+
+        try:
+            self.motion = self.session().service("ALMotion")
+            memory = self.session().service("ALMemory")
+
+            # Kein wakeUp: es kann den rechten Arm bewegen
+            if not self.motion.robotIsWakeUp():
+                raise Exception("Pepper ist nicht wach")
+
+            self.say(
+                "Reset startet. Bitte geh einen Schritt zurueck."
+            )
+            time.sleep(self.WARTEZEIT)
+
+            # Arme beim Fahren nicht mitbewegen (rechts nie)
+            self.motion.setMoveArmsEnabled(False, False)
+            self.setReducedSafety()
+
+            # Gespeicherte Drehung aus Absperren lesen
+            try:
+                absperrRad = float(memory.getData(self.MEM_KEY))
+            except Exception:
+                absperrRad = 0.0
+
+            # Restdrehung bis 180 Grad Gegenrichtung berechnen
+            sollRad = self.wrapAngle(math.pi - absperrRad)
+            self.logInfo(
+                "Reset Soll-Drehung (Grad): "
+                + str(math.degrees(sollRad))
+            )
+
+            # 1. Restdrehung ausfuehren
+            before = self.motion.getRobotPosition(True)
+            self.logInfo("Vor Drehung: " + str(before))
+
+            res = self.motion.moveTo(0.0, 0.0, sollRad)
+            self.logInfo("Drehung Rueckgabe: " + str(res))
+
+            after = self.motion.getRobotPosition(True)
+            self.logInfo("Nach Drehung: " + str(after))
+
+            turned = self.wrapAngle(after[2] - before[2])
+            self.logInfo(
+                "Gedreht (Grad): " + str(math.degrees(turned))
+            )
+
+            err = abs(self.wrapAngle(turned - sollRad))
+            if err > 0.52:
+                self.logErr(
+                    "Drehung blockiert - Fahrt abgebrochen"
+                )
+                return
+
+            # 2. 1 Meter vorwaerts zurueck zum Startplatz
+            res = self.motion.moveTo(1.0, 0.0, 0.0)
+            self.logInfo("Fahrt Rueckgabe: " + str(res))
+
+            end = self.motion.getRobotPosition(True)
+            self.logInfo("Am Ende: " + str(end))
+
+            memory.insertData(self.MEM_KEY, 0.0)
+
+            self.restoreSafety()
+            self.motion.setMoveArmsEnabled(True, False)
+
+            # 3. Nur Kopf und linker Arm (kein Stand!)
+            names = [
+                "HeadYaw", "HeadPitch",
+                "LShoulderPitch", "LShoulderRoll",
+                "LElbowYaw", "LElbowRoll", "LHand"
+            ]
+            angles = [0.0, -0.10, 1.2, 0.20, -1.2, -0.5, 0.0]
+
+            self.motion.setStiffnesses(names, 1.0)
+            self.motion.angleInterpolationWithSpeed(
+                names, angles, 0.15
+            )
+
+            self.logInfo("Ausgangsposition erreicht")
+
+        except Exception as e:
+            self.logErr("Fehler beim Zuruecksetzen: " + str(e))
+
+        finally:
+            self.restoreSafety()
+
+            try:
+                if self.motion is not None:
+                    self.motion.setMoveArmsEnabled(True, False)
+            except Exception:
+                pass
+
+            self.isRunning = False
+            self.onStopped()
+
+    def stopMovement(self):
+        self.isRunning = False
+
+        try:
+            if self.motion is not None:
+                self.motion.stopMove()
+        except Exception as e:
+            self.logErr("Fehler beim Stoppen: " + str(e))
+
+    def onInput_onStop(self):
+        self.stopMovement()
+        self.restoreSafety()
+        self.onStopped()]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="onStopped" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /></Box><Box name="Tactile Head" id="9" localization="8" tooltip="Detect touch on head tactile sensor." x="249" y="638"><bitmap>media/images/box/sensors/tactileHead.png</bitmap><script language="4"><content><![CDATA[class MyClass(GeneratedClass):
+    def __init__(self):
+        GeneratedClass.__init__(self, False)
+
+    def onLoad(self):
+        self.bIsRunning = False
+
+    def onUnload(self):
+        self.bIsRunning = False
+
+    def onInput_onStart(self):
+        self.bIsRunning = True
+
+    def onInput_onStop(self):
+        if( self.bIsRunning ):
+            self.onUnload() #~ it is usually a good idea to call onUnload of this box in a onStop method, as the code written in onUnload is used to finish the working of the box as well
+            self.onStopped() #~ activate output of the box
+        pass]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Input name="FrontTactilTouched" type="0" type_size="1" nature="4" stm_value_name="FrontTactilTouched" inner="1" tooltip="Connected to ALMemory. Will be stimulated every time the value subscribed to changes, respecting the refresh period." id="4" /><Input name="MiddleTactilTouched" type="0" type_size="1" nature="4" stm_value_name="MiddleTactilTouched" inner="1" tooltip="Connected to ALMemory. Will be stimulated every time the value subscribed to changes, respecting the refresh period." id="5" /><Input name="RearTactilTouched" type="0" type_size="1" nature="4" stm_value_name="RearTactilTouched" inner="1" tooltip="Connected to ALMemory. Will be stimulated every time the value subscribed to changes, respecting the refresh period." id="6" /><Output name="onStopped" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is stopped." id="7" /><Output name="frontTouched" type="1" type_size="1" nature="2" inner="0" tooltip="The front tactile head sensor was touched." id="8" /><Output name="middleTouched" type="1" type_size="1" nature="2" inner="0" tooltip="The middle tactile head sensor was touched." id="9" /><Output name="rearTouched" type="1" type_size="1" nature="2" inner="0" tooltip="The rear tactile head sensor was touched." id="10" /><Timeline enable="0"><BehaviorLayer name="behavior_layer1"><BehaviorKeyframe name="keyframe1" index="1"><Diagram><Box name="If &gt; 0" id="1" localization="8" tooltip="Transmit only if value is &gt; 0." x="260" y="17"><bitmap>media/images/box/box-diagram.png</bitmap><script language="4"><content><![CDATA[class MyClass(GeneratedClass):
+    def __init__(self):
+        GeneratedClass.__init__(self, False)
+
+    def onLoad(self):
+        #~ puts code for box initialization here
+        pass
+
+    def onUnload(self):
+        #~ puts code for box cleanup here
+        pass
+
+    def onInput_onStart(self, p):
+        if(p > 0):
+            self.onStopped() #~ activate output of the box
+        pass
+
+    def onInput_onStop(self):
+        self.onUnload() #~ it is usually a good idea to call onUnload of this box in a onStop method, as the code written in onUnload is used to finish the working of the box as well
+        pass]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="0" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="onStopped" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /></Box><Box name="If &gt; 0" id="2" localization="8" tooltip="Transmit only if value is &gt; 0." x="256" y="119"><bitmap>media/images/box/box-diagram.png</bitmap><script language="4"><content><![CDATA[class MyClass(GeneratedClass):
+    def __init__(self):
+        GeneratedClass.__init__(self, False)
+
+    def onLoad(self):
+        #~ puts code for box initialization here
+        pass
+
+    def onUnload(self):
+        #~ puts code for box cleanup here
+        pass
+
+    def onInput_onStart(self, p):
+        if(p > 0):
+            self.onStopped() #~ activate output of the box
+        pass
+
+    def onInput_onStop(self):
+        self.onUnload() #~ it is usually a good idea to call onUnload of this box in a onStop method, as the code written in onUnload is used to finish the working of the box as well
+        pass]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="0" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="onStopped" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /></Box><Box name="If &gt; 0" id="3" localization="8" tooltip="Transmit only if value is &gt; 0." x="261" y="223"><bitmap>media/images/box/box-diagram.png</bitmap><script language="4"><content><![CDATA[class MyClass(GeneratedClass):
+    def __init__(self):
+        GeneratedClass.__init__(self, False)
+
+    def onLoad(self):
+        #~ puts code for box initialization here
+        pass
+
+    def onUnload(self):
+        #~ puts code for box cleanup here
+        pass
+
+    def onInput_onStart(self, p):
+        if(p > 0):
+            self.onStopped() #~ activate output of the box
+        pass
+
+    def onInput_onStop(self):
+        self.onUnload() #~ it is usually a good idea to call onUnload of this box in a onStop method, as the code written in onUnload is used to finish the working of the box as well
+        pass]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="0" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="onStopped" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /></Box><Link inputowner="1" indexofinput="2" outputowner="0" indexofoutput="4" /><Link inputowner="0" indexofinput="8" outputowner="1" indexofoutput="4" /><Link inputowner="2" indexofinput="2" outputowner="0" indexofoutput="5" /><Link inputowner="0" indexofinput="9" outputowner="2" indexofoutput="4" /><Link inputowner="3" indexofinput="2" outputowner="0" indexofoutput="6" /><Link inputowner="0" indexofinput="10" outputowner="3" indexofoutput="4" /></Diagram></BehaviorKeyframe></BehaviorLayer></Timeline><Resource name="Head-sequence" type="Lock" timeout="0" /></Box><Box name="Absperren" id="10" localization="8" tooltip="" x="1397" y="154"><bitmap>media/images/box/box-python-script.png</bitmap><script language="4"><content><![CDATA[import math
+import time
+
+class MyClass(GeneratedClass):
+
+    ERLAUBT = [
+        "LShoulderPitch", "LShoulderRoll",
+        "LElbowYaw", "LElbowRoll", "LHand"
+    ]
+
+    ARM_NAMES = [
+        "LShoulderPitch", "LShoulderRoll",
+        "LElbowYaw", "LElbowRoll"
+    ]
+
+    POSE_AUS = [0.0, 1.30, 0.0, -0.10]
+    POSE_ZU = [1.2, 0.20, -1.2, -0.5]
+
+    DREHUNG_GRAD = 90.0
+    HALTEZEIT = 10.0
+    WARTEZEIT = 3.0
+    SPEED = 0.15
+
+    SCHUTZ_AUS = False
+    ORTHO_NEU = 0.2
+    TANG_NEU = 0.05
+    MEM_KEY = "PepperDemo/AbsperrenDrehung"
+
+    def __init__(self):
+        GeneratedClass.__init__(self)
+        self.motion = None
+        self.tts = None
+        self.isRunning = False
+        self.stopRequested = False
+        self.armOut = False
+        self.oldHand = 0.0
+        self.oldOrtho = 0.4
+        self.oldTang = 0.1
+        self.distChanged = False
+        self.protChanged = False
+
+    def logInfo(self, text):
+        self.logger.info(text)
+
+    def logErr(self, text):
+        self.logger.error(text)
+
+    def onLoad(self):
+        self.logInfo("Absperren geladen")
+
+    def onUnload(self):
+        self.stopRequested = True
+        self.lowerArm()
+        self.restoreSafety()
+
+    def wrapAngle(self, a):
+        while a > math.pi:
+            a -= 2 * math.pi
+        while a < -math.pi:
+            a += 2 * math.pi
+        return a
+
+    def checkJoints(self, names):
+        for n in names:
+            if n.startswith("R") or n not in self.ERLAUBT:
+                raise Exception("Gelenk verboten: " + str(n))
+
+    def say(self, text):
+        try:
+            if self.tts is None:
+                self.tts = self.session().service(
+                    "ALTextToSpeech"
+                )
+            self.tts.say(text)
+        except Exception as e:
+            self.logErr("TTS-Fehler: " + str(e))
+
+    def setReducedSafety(self):
+        try:
+            m = self.motion
+            self.oldOrtho = m.getOrthogonalSecurityDistance()
+            self.oldTang = m.getTangentialSecurityDistance()
+            m.setOrthogonalSecurityDistance(self.ORTHO_NEU)
+            m.setTangentialSecurityDistance(self.TANG_NEU)
+            self.distChanged = True
+        except Exception as e:
+            self.logErr("Abstaende Fehler: " + str(e))
+
+        if self.SCHUTZ_AUS:
+            try:
+                self.motion.setExternalCollisionProtectionEnabled(
+                    "Move", False
+                )
+                self.protChanged = True
+            except Exception as e:
+                self.logErr("Schutz Fehler: " + str(e))
+
+    def restoreSafety(self):
+        try:
+            if self.motion is None:
+                return
+            if self.distChanged:
+                self.motion.setOrthogonalSecurityDistance(
+                    self.oldOrtho
+                )
+                self.motion.setTangentialSecurityDistance(
+                    self.oldTang
+                )
+                self.distChanged = False
+            if self.protChanged:
+                self.motion.setExternalCollisionProtectionEnabled(
+                    "Move", True
+                )
+                self.protChanged = False
+        except Exception as e:
+            self.logErr("Restore Fehler: " + str(e))
+
+    def rotate(self, angle):
+        self.setReducedSafety()
+        try:
+            before = self.motion.getRobotPosition(True)
+            self.motion.moveTo(0.0, 0.0, angle)
+            after = self.motion.getRobotPosition(True)
+        finally:
+            self.restoreSafety()
+
+        turned = self.wrapAngle(after[2] - before[2])
+        err = abs(self.wrapAngle(turned - angle))
+        return turned, err < 0.5
+
+    def raiseArm(self):
+        names = self.ARM_NAMES
+        self.checkJoints(names + ["LHand"])
+        self.motion.setStiffnesses(names + ["LHand"], 1.0)
+        self.oldHand = self.motion.getAngles(["LHand"], True)[0]
+
+        self.motion.angleInterpolationWithSpeed(
+            names, self.POSE_AUS, self.SPEED
+        )
+        self.armOut = True
+        self.motion.angleInterpolationWithSpeed(
+            ["LHand"], [1.0], 0.3
+        )
+
+    def lowerArm(self):
+        if not self.armOut:
+            return
+        try:
+            self.checkJoints(self.ARM_NAMES + ["LHand"])
+            self.motion.angleInterpolationWithSpeed(
+                ["LHand"], [self.oldHand], 0.3
+            )
+            self.motion.angleInterpolationWithSpeed(
+                self.ARM_NAMES, self.POSE_ZU, self.SPEED
+            )
+            self.armOut = False
+        except Exception as e:
+            self.logErr("Arm senken Fehler: " + str(e))
+
+    def onInput_onStart(self):
+        if self.isRunning:
+            return
+
+        self.isRunning = True
+        self.stopRequested = False
+        ok = False
+
+        try:
+            self.motion = self.session().service("ALMotion")
+            memory = self.session().service("ALMemory")
+
+            if not self.motion.robotIsWakeUp():
+                raise Exception("Pepper ist nicht wach")
+
+            memory.insertData(self.MEM_KEY, 0.0)
+
+            self.say(
+                "Ich sperre jetzt die Strasse ab. "
+                "Bitte geh einen Schritt zurueck."
+            )
+            time.sleep(self.WARTEZEIT)
+
+            self.motion.setMoveArmsEnabled(False, False)
+
+            # 1. 90 Grad auf der Strasse eindrehen
+            angle = math.radians(self.DREHUNG_GRAD)
+            turned, rotOk = self.rotate(angle)
+            if not rotOk:
+                self.say("Ich kann mich gerade nicht drehen.")
+                raise Exception("Drehung blockiert")
+
+            memory.insertData(self.MEM_KEY, turned)
+
+            # 2. Arm ausstrecken und Ueberquerung ansagen
+            self.raiseArm()
+            self.say("Bitte ueberquere jetzt die Strasse.")
+
+            # 3. 10 Sekunden warten
+            waited = 0.0
+            while waited < self.HALTEZEIT:
+                if self.stopRequested:
+                    break
+                time.sleep(0.2)
+                waited += 0.2
+
+            # 4. Arm senken und Strasse freigeben
+            self.lowerArm()
+            if not self.stopRequested:
+                self.say(
+                    "Ich gebe die Strasse jetzt wieder frei."
+                )
+                ok = True
+
+        except Exception as e:
+            self.logErr("Fehler Absperren: " + str(e))
+
+        finally:
+            self.lowerArm()
+            self.restoreSafety()
+            try:
+                if self.motion is not None:
+                    self.motion.setMoveArmsEnabled(True, False)
+            except Exception:
+                pass
+            self.isRunning = False
+            if ok:
+                self.onStopped()
+
+    def onInput_onStop(self):
+        self.stopRequested = True
+        if not self.isRunning:
+            self.onStopped()]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="onStopped" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /></Box><Box name="Zurueck_zum_Start" id="11" localization="8" tooltip="" x="1575" y="141"><bitmap>media/images/box/box-python-script.png</bitmap><script language="4"><content><![CDATA[import math
+
+class MyClass(GeneratedClass):
+
+    SCHUTZ_AUS = False
+    ORTHO_NEU = 0.2
+    TANG_NEU = 0.05
+    MEM_KEY = "PepperDemo/AbsperrenDrehung"
+
+    def __init__(self):
+        GeneratedClass.__init__(self)
+        self.motion = None
+        self.isRunning = False
+        self.oldOrtho = 0.4
+        self.oldTang = 0.1
+        self.distChanged = False
+        self.protChanged = False
+
+    def logInfo(self, text):
+        self.logger.info(text)
+
+    def logErr(self, text):
+        self.logger.error(text)
+
+    def onLoad(self):
+        self.logInfo("ZurueckZumStart geladen")
+
+    def onUnload(self):
+        self.stopMovement()
+        self.restoreSafety()
+
+    def wrapAngle(self, a):
+        while a > math.pi:
+            a -= 2 * math.pi
+        while a < -math.pi:
+            a += 2 * math.pi
+        return a
+
+    def setReducedSafety(self):
+        try:
+            m = self.motion
+            self.oldOrtho = m.getOrthogonalSecurityDistance()
+            self.oldTang = m.getTangentialSecurityDistance()
+            m.setOrthogonalSecurityDistance(self.ORTHO_NEU)
+            m.setTangentialSecurityDistance(self.TANG_NEU)
+            self.distChanged = True
+        except Exception as e:
+            self.logErr("Abstaende Fehler: " + str(e))
+
+        if self.SCHUTZ_AUS:
+            try:
+                self.motion.setExternalCollisionProtectionEnabled(
+                    "Move", False
+                )
+                self.protChanged = True
+            except Exception as e:
+                self.logErr("Schutz Fehler: " + str(e))
+
+    def restoreSafety(self):
+        try:
+            if self.motion is None:
+                return
+            if self.distChanged:
+                self.motion.setOrthogonalSecurityDistance(
+                    self.oldOrtho
+                )
+                self.motion.setTangentialSecurityDistance(
+                    self.oldTang
+                )
+                self.distChanged = False
+            if self.protChanged:
+                self.motion.setExternalCollisionProtectionEnabled(
+                    "Move", True
+                )
+                self.protChanged = False
+        except Exception as e:
+            self.logErr("Restore Fehler: " + str(e))
+
+    def onInput_onStart(self):
+        if self.isRunning:
+            return
+
+        self.isRunning = True
+
+        try:
+            self.motion = self.session().service("ALMotion")
+            memory = self.session().service("ALMemory")
+
+            if not self.motion.robotIsWakeUp():
+                raise Exception("Pepper ist nicht wach")
+
+            self.motion.setMoveArmsEnabled(False, False)
+            self.setReducedSafety()
+
+            # Restdrehung bis 360 Grad (180 - 90 = 90 Grad)
+            try:
+                absperrRad = float(memory.getData(self.MEM_KEY))
+            except Exception:
+                absperrRad = math.radians(90.0)
+
+            sollRad = self.wrapAngle(math.pi - absperrRad)
+            self.logInfo(
+                "Rueckdrehung (Grad): "
+                + str(math.degrees(sollRad))
+            )
+
+            # 1. In Richtung Startpunkt drehen
+            before = self.motion.getRobotPosition(True)
+            self.motion.moveTo(0.0, 0.0, sollRad)
+            after = self.motion.getRobotPosition(True)
+
+            turned = self.wrapAngle(after[2] - before[2])
+            err = abs(self.wrapAngle(turned - sollRad))
+            if err > 0.52:
+                self.logErr("Rueckdrehung blockiert - Stopp")
+                return
+
+            # 2. 1 Meter vorwaerts zum Startpunkt fahren
+            self.motion.moveTo(1.0, 0.0, 0.0)
+            memory.insertData(self.MEM_KEY, 0.0)
+
+            self.restoreSafety()
+            self.motion.setMoveArmsEnabled(True, False)
+
+            # 3. Kopf & linken Arm in Startposition
+            names = [
+                "HeadYaw", "HeadPitch",
+                "LShoulderPitch", "LShoulderRoll",
+                "LElbowYaw", "LElbowRoll", "LHand"
+            ]
+            angles = [0.0, -0.10, 1.2, 0.20, -1.2, -0.5, 0.0]
+
+            self.motion.setStiffnesses(names, 1.0)
+            self.motion.angleInterpolationWithSpeed(
+                names, angles, 0.15
+            )
+
+            # 4. Tablet auf Abschlussbildschirm schalten
+            try:
+                ts = self.session().service("ALTabletService")
+                ts.executeJS(
+                    "window.PepperTablet.showFinish();"
+                )
+            except Exception:
+                pass
+
+            self.logInfo("Wieder am Startpunkt")
+
+        except Exception as e:
+            self.logErr("Fehler ZurueckZumStart: " + str(e))
+
+        finally:
+            self.restoreSafety()
+            try:
+                if self.motion is not None:
+                    self.motion.setMoveArmsEnabled(True, False)
+            except Exception:
+                pass
+            self.isRunning = False
+            self.onStopped()
+
+    def stopMovement(self):
+        self.isRunning = False
+        try:
+            if self.motion is not None:
+                self.motion.stopMove()
+        except Exception:
+            pass
+
+    def onInput_onStop(self):
+        self.stopMovement()
+        self.restoreSafety()
+        self.onStopped()]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="onStopped" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /></Box><Link inputowner="2" indexofinput="2" outputowner="0" indexofoutput="2" /><Link inputowner="4" indexofinput="2" outputowner="2" indexofoutput="3" /><Link inputowner="6" indexofinput="2" outputowner="1" indexofoutput="11" /><Link inputowner="5" indexofinput="2" outputowner="6" indexofoutput="4" /><Link inputowner="1" indexofinput="9" outputowner="4" indexofoutput="4" /><Link inputowner="7" indexofinput="2" outputowner="5" indexofoutput="4" /><Link inputowner="8" indexofinput="2" outputowner="9" indexofoutput="9" /><Link inputowner="9" indexofinput="2" outputowner="0" indexofoutput="2" /><Link inputowner="10" indexofinput="2" outputowner="7" indexofoutput="4" /><Link inputowner="11" indexofinput="2" outputowner="10" indexofoutput="4" /></Diagram></BehaviorKeyframe></BehaviorLayer></Timeline></Box></ChoregrapheProject>
