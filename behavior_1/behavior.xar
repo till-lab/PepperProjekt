@@ -210,18 +210,22 @@ class MyClass(GeneratedClass):
         if state:
             self.onSuccess()
         else:
-            self.onFailure()]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Output name="onSuccess" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished successfully." id="3" /><Output name="onFailure" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished unsuccessfully." id="4" /></Box><Box name="PersonDeteection" id="3" localization="8" tooltip="This box contains a basic python script and can be used to create any python script box you would like.&#x0A;&#x0A;To edit its script, double-click on it." x="483" y="364"><bitmap>media/images/box/box-python-script.png</bitmap><script language="4"><content><![CDATA[
+            self.onFailure()]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Output name="onSuccess" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished successfully." id="3" /><Output name="onFailure" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished unsuccessfully." id="4" /></Box><Box name="PersonDeteection" id="3" localization="8" tooltip="This box contains a basic python script and can be used to create any python script box you would like.&#x0A;&#x0A;To edit its script, double-click on it." x="483" y="131"><bitmap>media/images/box/box-python-script.png</bitmap><script language="4"><content><![CDATA[import time
+
 class MyClass(GeneratedClass):
+
+    MAX_RANGE = 1.8
+    SCAN_YAW = 0.55
+    HEAD_PITCH = -0.25
+    SCAN_SPEED = 0.07
 
     def __init__(self):
         GeneratedClass.__init__(self)
-
         self.peopleService = None
         self.memory = None
-
+        self.motion = None
         self.personSubscriber = None
         self.personConnection = None
-
         self.isRunning = False
         self.hasDetectedPerson = False
         self.isSubscribed = False
@@ -233,7 +237,6 @@ class MyClass(GeneratedClass):
         self.stopDetection()
 
     def onInput_onStart(self):
-
         if self.isRunning:
             return
 
@@ -241,221 +244,183 @@ class MyClass(GeneratedClass):
         self.hasDetectedPerson = False
 
         try:
-            # NAOqi-Dienste verbinden
             self.peopleService = self.session().service(
                 "ALPeoplePerception"
             )
+            self.memory = self.session().service("ALMemory")
+            self.motion = self.session().service("ALMotion")
 
-            self.memory = self.session().service(
-                "ALMemory"
+            self.peopleService.setMaximumDetectionRange(
+                self.MAX_RANGE
             )
-
-            self.logger.info(
-                "ALMemory und ALPeoplePerception verbunden"
-            )
-
-            # Maximale Erkennungsreichweite einstellen
-            try:
-                self.peopleService.setMaximumDetectionRange(2)
-
-                self.logger.info(
-                    "Erkennungsreichweite auf 0.8 Meter gesetzt"
-                )
-
-            except Exception as e:
-                self.logger.warning(
-                    "Reichweite konnte nicht eingestellt werden: "
-                    + str(e)
-                )
-
-            # Personenerkennung starten
             self.peopleService.subscribe(
                 "PepperPersonDetection"
             )
-
             self.isSubscribed = True
 
-            self.logger.info(
-                "Personenerkennung erfolgreich gestartet"
-            )
-
-            # Sichtbare Personen abfragen
-            self.checkVisiblePeople()
-
-            # Ereignis fuer neu erkannte Personen abonnieren
             self.personSubscriber = self.memory.subscriber(
                 "PeoplePerception/JustArrived"
             )
-
             self.personConnection = (
                 self.personSubscriber.signal.connect(
                     self.onPersonDetected
                 )
             )
 
-            self.logger.info(
-                "Personenerkennung wartet auf Personen"
+            self.motion.setStiffnesses(
+                ["HeadYaw", "HeadPitch"], 0.8
             )
+            self.logger.info("Suche nach Personen gestartet")
+
+            ziele = [-self.SCAN_YAW, self.SCAN_YAW, 0.0]
+            idx = 0
+
+            while self.isRunning and not self.hasDetectedPerson:
+                zielYaw = ziele[idx % len(ziele)]
+                idx += 1
+
+                # Nicht-blockierende Kopfbewegung starten
+                self.motion.setAngles(
+                    ["HeadYaw", "HeadPitch"],
+                    [zielYaw, self.HEAD_PITCH],
+                    self.SCAN_SPEED
+                )
+
+                schritte = 0
+                while (schritte < 20 and
+                       self.isRunning and
+                       not self.hasDetectedPerson):
+                    self.checkVisiblePeople()
+                    if self.hasDetectedPerson:
+                        break
+                    cur = self.motion.getAngles(
+                        ["HeadYaw"], True
+                    )[0]
+                    if abs(cur - zielYaw) < 0.05:
+                        break
+                    time.sleep(0.2)
+                    schritte += 1
+
+                if self.isRunning and not self.hasDetectedPerson:
+                    time.sleep(0.3)
 
         except Exception as e:
-            self.logger.error(
-                "Fehler bei Personenerkennung: " + str(e)
-            )
-
+            self.logger.error("Fehler Erkennung: " + str(e))
             self.stopDetection()
 
-    def onPersonDetected(self, personId):
-
-        if not self.isRunning:
+    def checkVisiblePeople(self):
+        if not self.isRunning or self.hasDetectedPerson:
             return
+        try:
+            visible = self.memory.getData(
+                "PeoplePerception/VisiblePeopleList"
+            )
+            if visible:
+                self.triggerDetected(visible[0])
+        except Exception:
+            pass
 
-        if self.hasDetectedPerson:
+    def onPersonDetected(self, personId):
+        self.triggerDetected(personId)
+
+    def triggerDetected(self, personId):
+        if not self.isRunning or self.hasDetectedPerson:
             return
 
         self.hasDetectedPerson = True
+        self.logger.info("Person erkannt: " + str(personId))
 
-        self.logger.info(
-            "Person erkannt. ID: " + str(personId)
-        )
+        try:
+            self.motion.setAngles(
+                ["HeadYaw", "HeadPitch"],
+                [0.0, self.HEAD_PITCH],
+                0.2
+            )
+        except Exception:
+            pass
 
-        # Ausgang der Box aktivieren
+        self.stopDetection()
         self.personDetected()
 
-    def checkVisiblePeople(self):
-
-        try:
-            if self.memory is None:
-                self.logger.error(
-                    "ALMemory ist nicht verbunden!"
-                )
-                return
-
-            visiblePeople = self.memory.getData(
-                "PeoplePerception/VisiblePeopleList"
-            )
-
-            self.logger.info(
-                "Aktuell sichtbare Personen: "
-                + str(visiblePeople)
-            )
-
-            if visiblePeople and not self.hasDetectedPerson:
-
-                self.hasDetectedPerson = True
-
-                self.logger.info(
-                    "Bereits sichtbare Person erkannt"
-                )
-
-                self.personDetected()
-
-        except Exception as e:
-            self.logger.error(
-                "Fehler beim Auslesen sichtbarer Personen: "
-                + str(e)
-            )
-
     def stopDetection(self):
-
         self.isRunning = False
 
-        # Ereignisverbindung trennen
         try:
-            if self.personSubscriber is not None:
-
-                if self.personConnection is not None:
-                    self.personSubscriber.signal.disconnect(
-                        self.personConnection
-                    )
-
-        except Exception as e:
-            self.logger.error(
-                "Fehler beim Trennen des Subscribers: "
-                + str(e)
-            )
+            if (self.personSubscriber is not None and
+                    self.personConnection is not None):
+                self.personSubscriber.signal.disconnect(
+                    self.personConnection
+                )
+        except Exception:
+            pass
 
         self.personSubscriber = None
         self.personConnection = None
 
-        # Personenerkennung beenden
         try:
-            if self.peopleService is not None and self.isSubscribed:
-
+            if (self.peopleService is not None and
+                    self.isSubscribed):
                 self.peopleService.unsubscribe(
                     "PepperPersonDetection"
                 )
-
-                self.logger.info(
-                    "Personenerkennung beendet"
-                )
-
-        except Exception as e:
-            self.logger.error(
-                "Fehler beim Stoppen: " + str(e)
-            )
+        except Exception:
+            pass
 
         self.isSubscribed = False
-        self.hasDetectedPerson = False
 
     def onInput_onStop(self):
-
         self.stopDetection()
-        self.onStopped()]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="personDetected" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /></Box><Box name="StartPosition" id="4" localization="8" tooltip="This box contains a basic python script and can be used to create any python script box you would like.&#x0A;&#x0A;To edit its script, double-click on it." x="295" y="120"><bitmap>media/images/box/box-python-script.png</bitmap><script language="4"><content><![CDATA[
+        self.onStopped()]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="personDetected" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /></Box><Box name="StartPosition" id="4" localization="8" tooltip="This box contains a basic python script and can be used to create any python script box you would like.&#x0A;&#x0A;To edit its script, double-click on it." x="295" y="120"><bitmap>media/images/box/box-python-script.png</bitmap><script language="4"><content><![CDATA[import time
+
 class MyClass(GeneratedClass):
+
+    # Rueckneigung fuer bessere Tablet-Bedienung (in Radiant)
+    # -0.28 rad entspricht ca. 16 Grad nach hinten
+    HIP_PITCH = 0.05
+    HEAD_PITCH = 0.05
 
     def __init__(self):
         GeneratedClass.__init__(self)
+        self.motion = None
+        self.life = None
 
     def onLoad(self):
-        from naoqi import ALProxy
-
-        self.motion = ALProxy(
-            "ALMotion",
-            self.session()
-        )
-
-        self.life = ALProxy(
-            "ALAutonomousLife",
-            self.session()
-        )
+        self.logger.info("StartPosition geladen")
 
     def onUnload(self):
         pass
 
     def onInput_onStart(self):
-        import time
-
-        print("Pepper: Initialisierung gestartet")
-
-        # 1. Pepper aufwecken
-        self.motion.wakeUp()
-
+        self.motion = self.session().service("ALMotion")
+        self.life = self.session().service("ALAutonomousLife")
         memory = self.session().service("ALMemory")
-        memory.insertData("PepperDemo/StartPosition",            self.motion.getRobotPosition(True))
 
-        time.sleep(2)
+        self.motion.wakeUp()
+        self.motion.setMoveArmsEnabled(True, False)
 
-        # 2. Autonome Bewegungen einzeln deaktivieren
-        # KEIN setState("disabled") verwenden!
+        memory.insertData(
+            "PepperDemo/StartPosition",
+            self.motion.getRobotPosition(True)
+        )
+        time.sleep(1.5)
+
         abilities = [
             "BackgroundMovement",
             "BasicAwareness",
             "ListeningMovement",
             "SpeakingMovement"
         ]
-
         for ability in abilities:
             try:
                 self.life.setAutonomousAbilityEnabled(
-                    ability,
-                    False
+                    ability, False
                 )
-                print(ability, "deaktiviert")
             except Exception as e:
-                print("Fehler bei", ability, e)
+                self.logger.warning(ability + ": " + str(e))
 
-        # 3. Startposition: nur Kopf und linker Arm
+        # Oberkoerper leicht zurueck, Kopf & linker Arm ausrichten
         names = [
+            "HipPitch",
             "HeadYaw",
             "HeadPitch",
             "LShoulderPitch",
@@ -463,24 +428,22 @@ class MyClass(GeneratedClass):
             "LElbowYaw",
             "LElbowRoll"
         ]
-
         angles = [
+            self.HIP_PITCH,
             0.0,
-            -0.10,
+            self.HEAD_PITCH,
             1.2,
             0.20,
             -1.2,
             -0.5
         ]
 
+        self.motion.setStiffnesses(names, 1.0)
         self.motion.angleInterpolationWithSpeed(
-            names,
-            angles,
-            0.15
+            names, angles, 0.15
         )
 
-        print("Pepper: Startposition erreicht")
-
+        self.logger.info("Startposition mit Tablet-Neigung aktiv")
         self.onStopped()
 
     def onInput_onStop(self):
@@ -488,15 +451,13 @@ class MyClass(GeneratedClass):
 
 class MyClass(GeneratedClass):
 
-    # Wiederholungen bei Hindernis
     MAX_VERSUCHE = 3
     PAUSE_SEK = 3.0
 
-    # Scan-Zone vor Pepper in Metern (1m tief x 1m breit)
-    X_MIN = 0.15
+    X_MIN = 0.20
     X_MAX = 1.15
-    Y_MIN = -0.50
-    Y_MAX = 0.50
+    Y_MIN = -1.50
+    Y_MAX = 1.50
 
     def __init__(self):
         GeneratedClass.__init__(self)
@@ -523,6 +484,15 @@ class MyClass(GeneratedClass):
         except Exception as e:
             self.logger.error("TTS-Fehler: " + str(e))
 
+    def toRobotFrame(self, seite, x, y):
+        if seite == "Front":
+            return x + 0.06, y
+        elif seite == "Left":
+            return -y, x + 0.09
+        elif seite == "Right":
+            return y, -(x + 0.09)
+        return x, y
+
     def scanBereich(self):
         seiten = ["Front", "Left", "Right"]
         base = "Device/SubDeviceList/Platform/LaserSensor/"
@@ -547,10 +517,12 @@ class MyClass(GeneratedClass):
                 if abs(x) < 0.05 and abs(y) < 0.05:
                     continue
 
-                if (self.X_MIN <= x <= self.X_MAX and
-                        self.Y_MIN <= y <= self.Y_MAX):
+                rx, ry = self.toRobotFrame(seite, x, y)
+
+                if (self.X_MIN <= rx <= self.X_MAX and
+                        self.Y_MIN <= ry <= self.Y_MAX):
                     treffer.append(
-                        (seite, seg, round(x, 2), round(y, 2))
+                        (seite, seg, round(rx, 2), round(ry, 2))
                     )
 
         return treffer
@@ -635,10 +607,12 @@ class MyClass(GeneratedClass):
                         "Vorgang abgebrochen."
                     )
 
-            # Kopf wieder geradeaus stellen
             self.motionProxy.angleInterpolation(
                 ["HeadYaw"], [0.0], [1.5], True
             )
+
+            if frei and not self.stopRequested:
+                self.say("Die Strasse ist jetzt frei.")
 
         except Exception as e:
             frei = False
@@ -1232,7 +1206,6 @@ class MyClass(GeneratedClass):
 
     DREHUNG_GRAD = 90.0
     HALTEZEIT = 10.0
-    WARTEZEIT = 3.0
     SPEED = 0.15
 
     SCHUTZ_AUS = False
@@ -1387,16 +1360,9 @@ class MyClass(GeneratedClass):
                 raise Exception("Pepper ist nicht wach")
 
             memory.insertData(self.MEM_KEY, 0.0)
-
-            self.say(
-                "Ich sperre jetzt die Strasse ab. "
-                "Bitte geh einen Schritt zurueck."
-            )
-            time.sleep(self.WARTEZEIT)
-
             self.motion.setMoveArmsEnabled(False, False)
 
-            # 1. 90 Grad auf der Strasse eindrehen
+            # 1. Direkt um 90 Grad auf der Strasse eindrehen
             angle = math.radians(self.DREHUNG_GRAD)
             turned, rotOk = self.rotate(angle)
             if not rotOk:
@@ -1615,4 +1581,4 @@ class MyClass(GeneratedClass):
     def onInput_onStop(self):
         self.stopMovement()
         self.restoreSafety()
-        self.onStopped()]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="onStopped" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /></Box><Link inputowner="2" indexofinput="2" outputowner="0" indexofoutput="2" /><Link inputowner="4" indexofinput="2" outputowner="2" indexofoutput="3" /><Link inputowner="6" indexofinput="2" outputowner="1" indexofoutput="11" /><Link inputowner="5" indexofinput="2" outputowner="6" indexofoutput="4" /><Link inputowner="1" indexofinput="9" outputowner="4" indexofoutput="4" /><Link inputowner="7" indexofinput="2" outputowner="5" indexofoutput="4" /><Link inputowner="8" indexofinput="2" outputowner="9" indexofoutput="9" /><Link inputowner="9" indexofinput="2" outputowner="0" indexofoutput="2" /><Link inputowner="10" indexofinput="2" outputowner="7" indexofoutput="4" /><Link inputowner="11" indexofinput="2" outputowner="10" indexofoutput="4" /></Diagram></BehaviorKeyframe></BehaviorLayer></Timeline></Box></ChoregrapheProject>
+        self.onStopped()]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="onStopped" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /></Box><Link inputowner="2" indexofinput="2" outputowner="0" indexofoutput="2" /><Link inputowner="4" indexofinput="2" outputowner="2" indexofoutput="3" /><Link inputowner="6" indexofinput="2" outputowner="1" indexofoutput="11" /><Link inputowner="5" indexofinput="2" outputowner="6" indexofoutput="4" /><Link inputowner="7" indexofinput="2" outputowner="5" indexofoutput="4" /><Link inputowner="8" indexofinput="2" outputowner="9" indexofoutput="9" /><Link inputowner="9" indexofinput="2" outputowner="0" indexofoutput="2" /><Link inputowner="10" indexofinput="2" outputowner="7" indexofoutput="4" /><Link inputowner="11" indexofinput="2" outputowner="10" indexofoutput="4" /><Link inputowner="3" indexofinput="2" outputowner="4" indexofoutput="4" /><Link inputowner="1" indexofinput="2" outputowner="3" indexofoutput="4" /></Diagram></BehaviorKeyframe></BehaviorLayer></Timeline></Box></ChoregrapheProject>
