@@ -10,24 +10,6 @@
 
 <body>
 
-    <div id="debugLog" style="
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        width: 100%;
-        max-height: 150px;
-        overflow-y: auto;
-        background: black;
-        color: lime;
-        font-size: 13px;
-        z-index: 99999;
-    ">
-        JavaScript Debug gestartet
-    </div>
-
-
-
-
     <!-- STARTSEITE -->
     <section id="start" class="screen active">
 
@@ -79,18 +61,6 @@
         <h1>Bitte warten!</h1>
         <p>Die Verkehrssituation wird überprüft.</p>
 
-        <p class="small">
-            Dies ist eine Demonstration.
-            Es findet keine echte Verkehrserkennung statt.
-        </p>
-
-        <button class="info" onclick="startCrossingSimulation()">
-            Simulation: Weiter
-        </button>
-
-        <button class="no" onclick="cancelCrossing()">
-            Abbrechen
-        </button>
     </section>
 
 
@@ -152,9 +122,6 @@
             </svg>
         </div>
 
-        <button class="yes" onclick="finishCrossing()">
-            Überquerung beendet
-        </button>
     </section>
 
 
@@ -206,10 +173,6 @@
 
         <h1>Alles klar!</h1>
         <p>Ich wünsche dir einen schönen Tag!</p>
-
-        <button class="info" onclick="cancelCrossing()">
-            Zurück
-        </button>
     </section>
 
 

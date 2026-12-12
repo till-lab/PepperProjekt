@@ -1,5 +1,6 @@
-<?xml version="1.0" encoding="UTF-8" ?><ChoregrapheProject xmlns="http://www.aldebaran-robotics.com/schema/choregraphe/project.xsd" xar_version="3"><Box name="root" id="-1" localization="8" tooltip="Root box of Choregraphe&apos;s behavior. Highest level possible." x="0" y="0"><bitmap>media/images/box/root.png</bitmap><script language="4"><content><![CDATA[]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="onStopped" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /><Timeline enable="0"><BehaviorLayer name="behavior_layer1"><BehaviorKeyframe name="keyframe1" index="1"><Diagram scale="70.7107"><Box name="PepperLogik" id="1" localization="8" tooltip="This box contains a basic python script and can be used to create any python script box you would like.&#x0A;&#x0A;To edit its script, double-click on it." x="680" y="47"><bitmap>media/images/box/box-python-script.png</bitmap><script language="4"><content><![CDATA[
+<?xml version="1.0" encoding="UTF-8" ?><ChoregrapheProject xmlns="http://www.aldebaran-robotics.com/schema/choregraphe/project.xsd" xar_version="3"><Box name="root" id="-1" localization="8" tooltip="Root box of Choregraphe&apos;s behavior. Highest level possible." x="0" y="0"><bitmap>media/images/box/root.png</bitmap><script language="4"><content><![CDATA[]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="onStopped" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /><Timeline enable="0"><BehaviorLayer name="behavior_layer1"><BehaviorKeyframe name="keyframe1" index="1"><Diagram scale="118.921"><Box name="PepperLogik" id="1" localization="8" tooltip="This box contains a basic python script and can be used to create any python script box you would like.&#x0A;&#x0A;To edit its script, double-click on it." x="907" y="449"><bitmap>media/images/box/box-python-script.png</bitmap><script language="4"><content><![CDATA[
 from naoqi import ALProxy
+import time
 
 class MyClass(GeneratedClass):
 
@@ -132,6 +133,10 @@ class MyClass(GeneratedClass):
         self.logger.info("Person hat NEIN gewaehlt")
         self.say("Alles klar. Ich wuensche dir einen schoenen Tag.")
         self.showTabletScreen("showGoodbye")
+        time.sleep(5)
+        self.showTabletScreen("showWelcome")
+        self.isRunning = False
+        self.onStopped()
 
     def onInput_crossing_cancelled(self):
         self.logger.info("Vorgang wurde abgebrochen")
@@ -146,7 +151,11 @@ class MyClass(GeneratedClass):
     def onInput_crossing_finished(self):
         self.logger.info("Vorgang abgeschlossen")
         self.say("Vielen Dank. Auf Wiedersehen!")
+        self.isRunning = False
         self.showTabletScreen("showFinish")
+        time.sleep(5)
+        self.showTabletScreen("showWelcome")
+        self.onStopped()
 
     def say(self, text):
         try:
@@ -372,17 +381,34 @@ class MyClass(GeneratedClass):
         self.stopDetection()
         self.onStopped()]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="personDetected" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /></Box><Box name="StartPosition" id="4" localization="8" tooltip="This box contains a basic python script and can be used to create any python script box you would like.&#x0A;&#x0A;To edit its script, double-click on it." x="295" y="120"><bitmap>media/images/box/box-python-script.png</bitmap><script language="4"><content><![CDATA[import time
 
+
 class MyClass(GeneratedClass):
 
     # Rueckneigung fuer bessere Tablet-Bedienung (in Radiant)
-    # -0.28 rad entspricht ca. 16 Grad nach hinten
-    HIP_PITCH = 0.05
+    HIP_PITCH = 0.0
     HEAD_PITCH = 0.05
+
+    # Gelenke des rechten Arms (sollen nur einmal haengend positioniert und dann gesperrt/entlastet werden)
+    RIGHT_ARM_JOINTS = [
+        "RShoulderPitch",
+        "RShoulderRoll",
+        "RElbowYaw",
+        "RElbowRoll",
+        "RWristYaw",
+    ]
+    RIGHT_ARM_HANG_ANGLES = [
+        1.5,   # Arm nach unten haengend
+        -0.1,  # leicht am Koerper anliegend
+        0.0,   # neutrale Drehung
+        0.0,   # gestreckt / locker
+        0.0,   # Handgelenk neutral
+    ]
 
     def __init__(self):
         GeneratedClass.__init__(self)
         self.motion = None
         self.life = None
+        self.right_arm_initialized = False
 
     def onLoad(self):
         self.logger.info("StartPosition geladen")
@@ -390,12 +416,42 @@ class MyClass(GeneratedClass):
     def onUnload(self):
         pass
 
+    def _move_right_arm_once_to_hang(self):
+        """Faehrt den rechten Arm einmalig in eine haengende Position und schaltet dort die Steifigkeit ab."""
+        if self.right_arm_initialized:
+            self.logger.info("Rechter Arm bereits positioniert - wird nicht erneut bewegt")
+            return
+
+        try:
+            self.motion.setStiffnesses(
+                self.RIGHT_ARM_JOINTS,
+                [0.8] * len(self.RIGHT_ARM_JOINTS)
+            )
+            self.motion.angleInterpolationWithSpeed(
+                self.RIGHT_ARM_JOINTS,
+                self.RIGHT_ARM_HANG_ANGLES,
+                0.12
+            )
+        except Exception as e:
+            self.logger.warning("Rechter Arm Bewegung: " + str(e))
+        finally:
+            # Steifigkeit des defekten Arms wieder auf 0 setzen, damit keine Kraft anliegt
+            try:
+                self.motion.setStiffnesses(
+                    self.RIGHT_ARM_JOINTS,
+                    [0.0] * len(self.RIGHT_ARM_JOINTS)
+                )
+            except Exception as e:
+                self.logger.warning("Rechter Arm Steifigkeit 0: " + str(e))
+            self.right_arm_initialized = True
+
     def onInput_onStart(self):
         self.motion = self.session().service("ALMotion")
         self.life = self.session().service("ALAutonomousLife")
         memory = self.session().service("ALMemory")
 
         self.motion.wakeUp()
+        # Armbewegung beim Gehen nur fuer den linken Arm erlauben (rechter Arm bleibt aus)
         self.motion.setMoveArmsEnabled(True, False)
 
         memory.insertData(
@@ -418,36 +474,66 @@ class MyClass(GeneratedClass):
             except Exception as e:
                 self.logger.warning(ability + ": " + str(e))
 
-        # Oberkoerper leicht zurueck, Kopf & linker Arm ausrichten
-        names = [
-            "HipPitch",
+        # Rechten Arm einmalig in haengende Position bringen und danach entlasten
+        self._move_right_arm_once_to_hang()
+
+        # Alle uebrigen Gelenke (ohne rechten Arm) definieren
+        joint_targets = {
+            # Kopf
+            "HeadYaw": 0.0,
+            "HeadPitch": self.HEAD_PITCH,
+
+            # Unterkoerper / Huefte / Knie
+            "HipPitch": self.HIP_PITCH,
+            "HipRoll": 0.0,
+            "KneePitch": 0.0,
+
+            # Linker Arm & Hand
+            "LShoulderPitch": 1.2,
+            "LShoulderRoll": 0.20,
+            "LElbowYaw": -1.2,
+            "LElbowRoll": -0.5,
+            "LWristYaw": 0.0,
+            "LHand": 0.6,
+
+            # Rechte Hand (falls separat gehalten, hier ebenfalls entlastet)
+            "RHand": 0.6,
+        }
+
+        stiffness_names = [
             "HeadYaw",
             "HeadPitch",
             "LShoulderPitch",
             "LShoulderRoll",
             "LElbowYaw",
-            "LElbowRoll"
+            "LElbowRoll",
+            "LWristYaw",
+            "LHand",
         ]
-        angles = [
-            self.HIP_PITCH,
-            0.0,
-            self.HEAD_PITCH,
-            1.2,
-            0.20,
-            -1.2,
-            -0.5
-        ]
+        stiffness_values = [1.0] * len(stiffness_names)
 
-        self.motion.setStiffnesses(names, 1.0)
-        self.motion.angleInterpolationWithSpeed(
-            names, angles, 0.15
-        )
+        names = list(joint_targets.keys())
+        angles = [joint_targets[n] for n in names]
 
-        self.logger.info("Startposition mit Tablet-Neigung aktiv")
+        try:
+            self.motion.setStiffnesses(stiffness_names, stiffness_values)
+        except Exception as e:
+            self.logger.warning("setStiffnesses: " + str(e))
+
+        try:
+            self.motion.angleInterpolationWithSpeed(
+                names, angles, 0.15
+            )
+        except Exception as e:
+            self.logger.warning("angleInterpolationWithSpeed: " + str(e))
+
+        self.logger.info("Startposition aktiv (rechter Arm einmalig haengend & gesperrt)")
         self.onStopped()
 
     def onInput_onStop(self):
-        self.onStopped()]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="onStopped" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /></Box><Box name="StrasseBeobachten" id="5" localization="8" tooltip="This box contains a basic python script and can be used to create any python script box you would like.&#x0A;&#x0A;To edit its script, double-click on it." x="1042" y="147"><bitmap>media/images/box/box-python-script.png</bitmap><script language="4"><content><![CDATA[import time
+        self.onStopped()]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="onStopped" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /></Box><Box name="StrasseBeobachten" id="5" localization="8" tooltip="This box contains a basic python script and can be used to create any python script box you would like.&#x0A;&#x0A;To edit its script, double-click on it." x="1327" y="283"><bitmap>media/images/box/box-python-script.png</bitmap><script language="4"><content><![CDATA[import math
+import time
+
 
 class MyClass(GeneratedClass):
 
@@ -458,6 +544,9 @@ class MyClass(GeneratedClass):
     X_MAX = 1.15
     Y_MIN = -1.50
     Y_MAX = 1.50
+
+    HEAD_YAW_MIN = -1.00
+    HEAD_YAW_MAX = 1.00
 
     def __init__(self):
         GeneratedClass.__init__(self)
@@ -527,6 +616,27 @@ class MyClass(GeneratedClass):
 
         return treffer
 
+    def blickeZumHindernis(self, treffer):
+        if not treffer or self.stopRequested:
+            return
+
+        _, _, rx, ry = treffer[0]
+        # In Peppers Robot-Frame liegt +X vorne und +Y links;
+        # HeadYaw ist links positiv und rechts negativ -> atan2(ry, rx)
+        ziel_yaw = math.atan2(ry, rx)
+        begrenzt_yaw = max(
+            self.HEAD_YAW_MIN,
+            min(self.HEAD_YAW_MAX, ziel_yaw)
+        )
+
+        try:
+            self.motionProxy.angleInterpolation(
+                ["HeadYaw"], [begrenzt_yaw], [1.0], True
+            )
+            time.sleep(0.3)
+        except Exception as e:
+            self.logger.warning("Blick zum Hindernis: " + str(e))
+
     def blickPruefung(self):
         blicke = [
             (-0.60, 2.0, "links"),
@@ -549,6 +659,7 @@ class MyClass(GeneratedClass):
                     "Hindernis (" + richtung + "): "
                     + str(treffer[0])
                 )
+                self.blickeZumHindernis(treffer)
                 return False
 
         return True
@@ -628,7 +739,7 @@ class MyClass(GeneratedClass):
     def onInput_onStop(self):
         self.stopRequested = True
         if not self.isRunning:
-            self.onStopped()]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="onStopped" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /></Box><Box name="DrehungZurStrasse" id="6" localization="8" tooltip="This box contains a basic python script and can be used to create any python script box you would like.&#x0A;&#x0A;To edit its script, double-click on it." x="869" y="121"><bitmap>media/images/box/box-python-script.png</bitmap><script language="4"><content><![CDATA[import math
+            self.onStopped()]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="onStopped" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /></Box><Box name="DrehungZurStrasse" id="6" localization="8" tooltip="This box contains a basic python script and can be used to create any python script box you would like.&#x0A;&#x0A;To edit its script, double-click on it." x="1154" y="257"><bitmap>media/images/box/box-python-script.png</bitmap><script language="4"><content><![CDATA[import math
 import time
 
 class MyClass(GeneratedClass):
@@ -811,7 +922,7 @@ class MyClass(GeneratedClass):
     def onInput_onStop(self):
         self.stopMovement()
         self.restoreSafety()
-        self.onStopped()]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="onStopped" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /></Box><Box name="Vorfahren" id="7" localization="8" tooltip="Pepper fährt x Meter vor" x="1223" y="152"><bitmap>media/images/box/box-python-script.png</bitmap><script language="4"><content><![CDATA[import math
+        self.onStopped()]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="onStopped" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /></Box><Box name="Vorfahren" id="7" localization="8" tooltip="Pepper fährt x Meter vor" x="1508" y="288"><bitmap>media/images/box/box-python-script.png</bitmap><script language="4"><content><![CDATA[import math
 
 class MyClass(GeneratedClass):
 
@@ -893,7 +1004,7 @@ class MyClass(GeneratedClass):
 
     def onInput_onStop(self):
         self.stopMovement()
-        self.onStopped()]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="onStopped" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /></Box><Box name="Reset" id="8" localization="8" tooltip="" x="578" y="655"><bitmap>media/images/box/box-python-script.png</bitmap><script language="4"><content><![CDATA[import math
+        self.onStopped()]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="onStopped" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /></Box><Box name="Reset" id="8" localization="8" tooltip="" x="486" y="690"><bitmap>media/images/box/box-python-script.png</bitmap><script language="4"><content><![CDATA[import math
 import time
 
 class MyClass(GeneratedClass):
@@ -1112,7 +1223,7 @@ class MyClass(GeneratedClass):
     def onInput_onStop(self):
         self.stopMovement()
         self.restoreSafety()
-        self.onStopped()]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="onStopped" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /></Box><Box name="Tactile Head" id="9" localization="8" tooltip="Detect touch on head tactile sensor." x="249" y="638"><bitmap>media/images/box/sensors/tactileHead.png</bitmap><script language="4"><content><![CDATA[class MyClass(GeneratedClass):
+        self.onStopped()]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="onStopped" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /></Box><Box name="Tactile Head" id="9" localization="8" tooltip="Detect touch on head tactile sensor." x="157" y="673"><bitmap>media/images/box/sensors/tactileHead.png</bitmap><script language="4"><content><![CDATA[class MyClass(GeneratedClass):
     def __init__(self):
         GeneratedClass.__init__(self, False)
 
@@ -1186,7 +1297,7 @@ class MyClass(GeneratedClass):
 
     def onInput_onStop(self):
         self.onUnload() #~ it is usually a good idea to call onUnload of this box in a onStop method, as the code written in onUnload is used to finish the working of the box as well
-        pass]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="0" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="onStopped" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /></Box><Link inputowner="1" indexofinput="2" outputowner="0" indexofoutput="4" /><Link inputowner="0" indexofinput="8" outputowner="1" indexofoutput="4" /><Link inputowner="2" indexofinput="2" outputowner="0" indexofoutput="5" /><Link inputowner="0" indexofinput="9" outputowner="2" indexofoutput="4" /><Link inputowner="3" indexofinput="2" outputowner="0" indexofoutput="6" /><Link inputowner="0" indexofinput="10" outputowner="3" indexofoutput="4" /></Diagram></BehaviorKeyframe></BehaviorLayer></Timeline><Resource name="Head-sequence" type="Lock" timeout="0" /></Box><Box name="Absperren" id="10" localization="8" tooltip="" x="1397" y="154"><bitmap>media/images/box/box-python-script.png</bitmap><script language="4"><content><![CDATA[import math
+        pass]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="0" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="onStopped" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /></Box><Link inputowner="1" indexofinput="2" outputowner="0" indexofoutput="4" /><Link inputowner="0" indexofinput="8" outputowner="1" indexofoutput="4" /><Link inputowner="2" indexofinput="2" outputowner="0" indexofoutput="5" /><Link inputowner="0" indexofinput="9" outputowner="2" indexofoutput="4" /><Link inputowner="3" indexofinput="2" outputowner="0" indexofoutput="6" /><Link inputowner="0" indexofinput="10" outputowner="3" indexofoutput="4" /></Diagram></BehaviorKeyframe></BehaviorLayer></Timeline><Resource name="Head-sequence" type="Lock" timeout="0" /></Box><Box name="Absperren" id="10" localization="8" tooltip="" x="1749" y="272"><bitmap>media/images/box/box-python-script.png</bitmap><script language="4"><content><![CDATA[import math
 import time
 
 class MyClass(GeneratedClass):
@@ -1409,7 +1520,7 @@ class MyClass(GeneratedClass):
     def onInput_onStop(self):
         self.stopRequested = True
         if not self.isRunning:
-            self.onStopped()]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="onStopped" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /></Box><Box name="Zurueck_zum_Start" id="11" localization="8" tooltip="" x="1575" y="141"><bitmap>media/images/box/box-python-script.png</bitmap><script language="4"><content><![CDATA[import math
+            self.onStopped()]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="onStopped" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /></Box><Box name="Zurueck_zum_Start" id="11" localization="8" tooltip="" x="1760" y="527"><bitmap>media/images/box/box-python-script.png</bitmap><script language="4"><content><![CDATA[import math
 
 class MyClass(GeneratedClass):
 
@@ -1581,4 +1692,4 @@ class MyClass(GeneratedClass):
     def onInput_onStop(self):
         self.stopMovement()
         self.restoreSafety()
-        self.onStopped()]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="onStopped" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /></Box><Link inputowner="2" indexofinput="2" outputowner="0" indexofoutput="2" /><Link inputowner="4" indexofinput="2" outputowner="2" indexofoutput="3" /><Link inputowner="6" indexofinput="2" outputowner="1" indexofoutput="11" /><Link inputowner="5" indexofinput="2" outputowner="6" indexofoutput="4" /><Link inputowner="7" indexofinput="2" outputowner="5" indexofoutput="4" /><Link inputowner="8" indexofinput="2" outputowner="9" indexofoutput="9" /><Link inputowner="9" indexofinput="2" outputowner="0" indexofoutput="2" /><Link inputowner="10" indexofinput="2" outputowner="7" indexofoutput="4" /><Link inputowner="11" indexofinput="2" outputowner="10" indexofoutput="4" /><Link inputowner="3" indexofinput="2" outputowner="4" indexofoutput="4" /><Link inputowner="1" indexofinput="2" outputowner="3" indexofoutput="4" /></Diagram></BehaviorKeyframe></BehaviorLayer></Timeline></Box></ChoregrapheProject>
+        self.onStopped()]]></content></script><Input name="onLoad" type="1" type_size="1" nature="0" inner="1" tooltip="Signal sent when diagram is loaded." id="1" /><Input name="onStart" type="1" type_size="1" nature="2" inner="0" tooltip="Box behavior starts when a signal is received on this input." id="2" /><Input name="onStop" type="1" type_size="1" nature="3" inner="0" tooltip="Box behavior stops when a signal is received on this input." id="3" /><Output name="onStopped" type="1" type_size="1" nature="1" inner="0" tooltip="Signal sent when box behavior is finished." id="4" /></Box><Link inputowner="2" indexofinput="2" outputowner="0" indexofoutput="2" /><Link inputowner="4" indexofinput="2" outputowner="2" indexofoutput="3" /><Link inputowner="6" indexofinput="2" outputowner="1" indexofoutput="11" /><Link inputowner="5" indexofinput="2" outputowner="6" indexofoutput="4" /><Link inputowner="7" indexofinput="2" outputowner="5" indexofoutput="4" /><Link inputowner="8" indexofinput="2" outputowner="9" indexofoutput="9" /><Link inputowner="10" indexofinput="2" outputowner="7" indexofoutput="4" /><Link inputowner="11" indexofinput="2" outputowner="10" indexofoutput="4" /><Link inputowner="3" indexofinput="2" outputowner="4" indexofoutput="4" /><Link inputowner="9" indexofinput="2" outputowner="0" indexofoutput="2" /><Link inputowner="1" indexofinput="8" outputowner="11" indexofoutput="4" /><Link inputowner="1" indexofinput="9" outputowner="3" indexofoutput="4" /><Link inputowner="4" indexofinput="2" outputowner="1" indexofoutput="10" /></Diagram></BehaviorKeyframe></BehaviorLayer></Timeline></Box></ChoregrapheProject>

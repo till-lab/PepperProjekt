@@ -56,26 +56,7 @@ function sendPepperEvent(eventName) {
 // =====================================
 
 function answerYes() {
-
-    document.getElementById("jsTest").innerHTML =
-        "JA wurde angeklickt!";
-
-    console.log("JA wurde angeklickt!");
-
-    if (window.ALTabletBinding &&
-        typeof window.ALTabletBinding.raiseEvent === "function") {
-
-        document.getElementById("jsTest").innerHTML =
-            "JA angeklickt - Ereignis wird gesendet!";
-
-        window.ALTabletBinding.raiseEvent("crossing_yes");
-
-    } else {
-
-        document.getElementById("jsTest").innerHTML =
-            "FEHLER: ALTabletBinding fehlt!";
-    }
-
+    sendPepperEvent("crossing_yes");
     showScreen("check");
 }
 
